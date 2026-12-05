@@ -224,6 +224,11 @@ li:nth-child(4).cmp{margin-top:6px}
 .page .ghost.swb+.ghost{margin-left:0}
 .page .ghost.swb.on{background:#fff;color:#2a241f;border-color:#fff}
 .swhint{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 2px 0;padding:8px 8px 8px 14px;border-radius:12px;background:rgb(255 255 255/.92);color:#2a241f;font-size:13.5px;line-height:1.3;box-shadow:0 6px 16px -8px rgb(0 0 0/.6)}
+.swhint.err{background:#fbe9e4;color:#8a2f1c;box-shadow:0 0 0 2px #c4553a,0 6px 16px -8px rgb(0 0 0/.6)}
+.swhint .swe{display:flex;gap:8px;align-items:flex-start}
+.swhint .swe svg{width:18px;height:18px;flex:none;margin-top:1px}
+.swhint.err{animation:swshake .35s}
+@keyframes swshake{20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
 .swhint button{min-height:0;padding:6px 12px;border-radius:9px;border:0;background:#2a241f;color:#fff;font:inherit;font-weight:600;cursor:pointer;flex:none}
 
 
@@ -701,7 +706,7 @@ const DAYNAME=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','
 const LOCAL_SEED=[['Sabine',[5]],['Theresa',[1]],['Sandra',[3]],['Adina',[2]],['Noelia',[1,4]]];
 let S={order:[],absent:{date:'',ids:[]},log:[]};
 const OPEN=new Set();
-let prevAfter=null,swapSel=-1,fileH=null,bakState='none',prev=null,editing=false,showRd=false,doc=null,mode='local';
+let prevAfter=null,swapErr='',swapSel=-1,fileH=null,bakState='none',prev=null,editing=false,showRd=false,doc=null,mode='local';
 const LS='rapport-queue-v3';
 
 const ORD=['ersten','zweiten','dritten','vierten','fünften'];
@@ -812,7 +817,7 @@ function render(){
   const FC=forecast(30),fi=new Map(FC.map((f,k)=>[iso(f.d),k])),pages=[];{const T=new Date();T.setHours(0,0,0,0);const m0=new Date(T);m0.setDate(m0.getDate()-((m0.getDay()+6)%7));for(let w=0;w<5;w++){const cells=[];for(let i=0;i<7;i++){const d=new Date(m0);d.setDate(d.getDate()+w*7+i);if(d<T||!rapDays().includes(d.getDay()))continue;const ds=iso(d),hn=holName(d);if(hn)cells.push({hol:hn,d});else if(fi.has(ds))cells.push({k:fi.get(ds)})}const a=new Date(m0);a.setDate(a.getDate()+w*7);const e=new Date(a);e.setDate(e.getDate()+4);if(cells.length)pages.push({lab:w===0?'Diese Woche':w===1?'Nächste Woche':a.getDate()+'.'+(a.getMonth()===e.getMonth()?'':' '+MONN[a.getMonth()].slice(0,3)+'.')+' – '+e.getDate()+'. '+MONN[e.getMonth()].slice(0,3)+'.',cells})}}
   {const el=$('fhol');if(!holOn()){el.hidden=true}else{const t=today(),y=new Date().getFullYear(),N=[...Object.entries(holidays(y)),...Object.entries(holidays(y+1))].filter(([d])=>d>=t).sort()[0];el.hidden=!N;if(N){const [a,b,c]=N[0].split('-').map(Number),dd=new Date(a,b-1,c),diff=Math.round((dd-new Date(new Date().setHours(0,0,0,0)))/864e5);el.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8-4.3-4.1 5.9-.9z"/></svg><span></span>';el.lastChild.textContent=(diff===0?'Heute Feiertag: ':'Nächster Feiertag: ')+N[1]+(diff===0?'':', '+dd.toLocaleDateString('de-CH',{weekday:'short',day:'numeric',month:'long'})+(diff===1?' (morgen)':diff<7?' (in '+diff+' Tagen)':''))}}}
   {const sc=document.getElementById('wpages'),keep=sc?sc.scrollLeft:0;
-  $('week').innerHTML=S.order.length?`<div class="wpages" id="wpages">${pages.map((pg,pi)=>`<div class="wpage" data-p="${pi}"><div class="wlab">${esc(pg.lab)}</div><div class="wgrid">${pg.cells.map(x=>x.hol?`<div class="wd hol" title="${esc(x.hol)}"><b>${x.d.toLocaleDateString('de-CH',{weekday:'short'}).replace('.','')} ${x.d.getDate()}.</b><span class="hic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8-4.3-4.1 5.9-.9z"/></svg></span><span>${esc(x.hol)}</span></div>`:[FC[x.k]].map(f=>{const k=x.k;return `<button type="button" class="wd${f.isT&&rd?' now':''}${f.p?'':' none'}${swapSel===k?' sel':''}" data-k="${k}" ${f.p?'':'disabled'} aria-label="${esc(f.p?f.p.name:'niemand')}, ${f.d.toLocaleDateString('de-CH',{weekday:'long'})}: zum Tauschen antippen"><b>${f.d.toLocaleDateString('de-CH',{weekday:'short'}).replace('.','')} ${f.d.getDate()}.</b>${f.p?av(f.p,1):'<span class="av s" style="background:#b8ab9a">–</span>'}<span>${esc(f.p?f.p.name:'niemand')}</span></button>`})[0]).join('')}</div></div>`).join('')}</div><div class="wdots">${pages.map((pg,pi)=>`<button type="button" class="wdot${pi===0?' on':''}" data-go="${pi}" aria-label="${esc(pg.lab)}"></button>`).join('')}</div>${swapSel>=0&&FC[swapSel]&&FC[swapSel].p?`<div class="swhint" role="status"><span><b>${esc(FC[swapSel].p.name)}</b> (${esc(FC[swapSel].d.toLocaleDateString('de-CH',{weekday:'short'}).replace('.',''))} ${FC[swapSel].d.getDate()}.) tauschen: zweiten Tag antippen</span><button type="button" class="swx">Abbrechen</button></div>`:''}`:'';
+  $('week').innerHTML=S.order.length?`<div class="wpages" id="wpages">${pages.map((pg,pi)=>`<div class="wpage" data-p="${pi}"><div class="wlab">${esc(pg.lab)}</div><div class="wgrid">${pg.cells.map(x=>x.hol?`<div class="wd hol" title="${esc(x.hol)}"><b>${x.d.toLocaleDateString('de-CH',{weekday:'short'}).replace('.','')} ${x.d.getDate()}.</b><span class="hic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8-4.3-4.1 5.9-.9z"/></svg></span><span>${esc(x.hol)}</span></div>`:[FC[x.k]].map(f=>{const k=x.k;return `<button type="button" class="wd${f.isT&&rd?' now':''}${f.p?'':' none'}${swapSel===k?' sel':''}" data-k="${k}" ${f.p?'':'disabled'} aria-label="${esc(f.p?f.p.name:'niemand')}, ${f.d.toLocaleDateString('de-CH',{weekday:'long'})}: zum Tauschen antippen"><b>${f.d.toLocaleDateString('de-CH',{weekday:'short'}).replace('.','')} ${f.d.getDate()}.</b>${f.p?av(f.p,1):'<span class="av s" style="background:#b8ab9a">–</span>'}<span>${esc(f.p?f.p.name:'niemand')}</span></button>`})[0]).join('')}</div></div>`).join('')}</div><div class="wdots">${pages.map((pg,pi)=>`<button type="button" class="wdot${pi===0?' on':''}" data-go="${pi}" aria-label="${esc(pg.lab)}"></button>`).join('')}</div>${swapSel>=0&&FC[swapSel]&&FC[swapSel].p?`<div class="swhint${swapErr?' err':''}" role="status">${swapErr?`<span class="swe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.1"/></svg>${esc(swapErr)}</span>`:`<span><b>${esc(FC[swapSel].p.name)}</b> (${esc(FC[swapSel].d.toLocaleDateString('de-CH',{weekday:'short'}).replace('.',''))} ${FC[swapSel].d.getDate()}.) tauschen: zweiten Tag antippen</span>`}<button type="button" class="swx">Abbrechen</button></div>`:''}`:'';
   const sc2=document.getElementById('wpages');if(sc2){sc2.scrollLeft=keep;sc2.onscroll=()=>{const n=Math.round(sc2.scrollLeft/sc2.clientWidth);document.querySelectorAll('.wdot').forEach((b,k)=>b.classList.toggle('on',k===n))};sc2.onscroll()}}
   const before={};document.querySelectorAll('#list li[data-id]').forEach(li=>before[li.dataset.id]=li.getBoundingClientRect().top);
   const ym=today().slice(0,7),monthCount={};(S.log||[]).forEach(l=>{if(l.d&&l.d.startsWith(ym))monthCount[l.id]=(monthCount[l.id]||0)+1});
@@ -881,7 +886,7 @@ function autoCheck(now){if(now-autoChk<30000)return;autoChk=+now;if(team&&syncSt
 $('done').onclick=()=>{
   if(doneBusy)return;
   const cur=current();if(!cur)return;
-  doneBusy=true;$('done').disabled=true;swapSel=-1;
+  doneBusy=true;$('done').disabled=true;swapSel=-1;swapErr='';
   const unlock=()=>{doneBusy=false;render()};
   const who=$('who'),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
   who.classList.remove('in');who.classList.add('out');
@@ -948,26 +953,31 @@ const toast=(t)=>{const el=$('toast');el.textContent=t;el.classList.add('show');
 // ---- Tauschen in der Wochenvorschau
 $('week').addEventListener('click',e=>{const g=e.target.closest('.wdot');if(g){const sc=document.getElementById('wpages');sc.scrollTo({left:+g.dataset.go*sc.clientWidth,behavior:'smooth'});return}
 
-  if(e.target.closest('.swx')){swapSel=-1;render();return}
+  if(e.target.closest('.swx')){swapSel=-1;swapErr='';render();return}
   const b=e.target.closest('.wd');if(!b||b.disabled||b.dataset.k==null)return;
-  const k=+b.dataset.k,F=forecast(30);
+  const k=+b.dataset.k,F=forecast(30);swapErr='';
   if(swapSel<0){swapSel=k;render();return}
   if(swapSel===k){swapSel=-1;render();return}
-  const a=F[swapSel],c=F[k];swapSel=-1;
-  if(!a.p||!c.p||a.p.id===c.p.id){render();toast('Gleiche Person, nichts zu tauschen');return}
+  const a=F[swapSel],c=F[k];
+  // Fehler bleiben in der weissen Leiste stehen, der erste Tag bleibt gewählt: einfach einen anderen Tag antippen
+  const fail=t=>{swapErr=t;render()};
+  if(!a.p||!c.p||a.p.id===c.p.id){fail('Das ist '+(a.p?a.p.name:'niemand')+' selbst. Bitte einen Tag mit einer anderen Person antippen.');return}
   const old=clone(S.pins||{}),bk=clone(S);S.pins=S.pins||{};S.pins[iso(a.d)]=c.p.id;S.pins[iso(c.d)]=a.p.id;
   const G=forecast(30),ka=F.indexOf(a),kc=F.indexOf(c);
-  if(G[ka]&&G[kc]&&G[ka].p&&G[kc].p&&G[ka].p.id===c.p.id&&G[kc].p.id===a.p.id){prev=bk;save(true);toast(a.p.name+' und '+c.p.name+' getauscht')}
-  else{S.pins=old;render();const wd=x=>x.d.toLocaleDateString('de-CH',{weekday:'long'});toast('Tausch geht nicht: '+(whyOn(c.p,a.d,false)?c.p.name+' fehlt am '+wd(a):a.p.name+' fehlt am '+wd(c)))}
+  if(G[ka]&&G[kc]&&G[ka].p&&G[kc].p&&G[ka].p.id===c.p.id&&G[kc].p.id===a.p.id){swapSel=-1;prev=bk;save(true);toast(a.p.name+' und '+c.p.name+' getauscht')}
+  else{S.pins=old;
+    const wd=x=>x.d.toLocaleDateString('de-CH',{weekday:'long',day:'numeric',month:'numeric'}),
+      why2=(p,x)=>{const r=whyOn(p,x.d,x.isT);return r==='Ferien'?p.name+' ist am '+wd(x)+' in den Ferien':r==='heute weg'?p.name+' ist heute abgemeldet':r?p.name+' hat am '+wd(x)+' frei':''};
+    fail('Tausch geht nicht: '+(why2(c.p,a)||why2(a.p,c)||'die Wochenplanung lässt diesen Tausch nicht zu')+'. Anderen Tag antippen.')}
 });
 $('swap').onclick=()=>{
-  if(swapSel>=0){swapSel=-1;render();return}
+  if(swapSel>=0){swapSel=-1;swapErr='';render();return}
   const F=forecast(30);let k=F.findIndex(f=>f.isT&&f.p);if(k<0)k=F.findIndex(f=>f.p);if(k<0)return;
   swapSel=k;render();
   const sc=document.getElementById('wpages');if(sc)sc.scrollTo({left:0,behavior:'smooth'});
   $('week').scrollIntoView({behavior:'smooth',block:'nearest'});
 };
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&swapSel>=0){swapSel=-1;render()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&swapSel>=0){swapSel=-1;swapErr='';render()}});
 // ---- Frühere Stände
 const SK=LS+'-snaps';
 function snap(){try{const L=JSON.parse(localStorage.getItem(SK)||'[]'),n=Date.now(),j=JSON.stringify(S);if(L.length&&L[L.length-1].j===j)return;if(L.length&&n-L[L.length-1].t<120000)L.pop();L.push({t:n,j});localStorage.setItem(SK,JSON.stringify(L.slice(-20)))}catch(e){}}
