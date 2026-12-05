@@ -604,7 +604,7 @@ ol.editing li.open .tog{background:var(--blue);color:var(--blueink);border-color
 <div class="sheet" id="mgr" hidden role="dialog" aria-modal="true" aria-labelledby="mgrT">
   <div class="sbox sbox-m">
     <div class="shead"><h2 id="mgrT">Mitarbeitende</h2><button class="cnav cx" id="mgrX" aria-label="Schliessen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <p class="rdsd">Namen, freie Wochentage und Ferien pflegen. Mit den Pfeilen legst du fest, wer bei Gleichstand Vorrang hat.</p>
+    <p class="rdsd">Namen, freie Tage und Ferien pflegen. Auf eine Person tippen, um sie zu bearbeiten.</p>
     <ol id="mlist" class="editing"></ol>
     <h3 class="csub">Neue Person</h3>
     <form class="add" id="addf">
@@ -815,7 +815,7 @@ function render(){
     const vacTxt=p.from&&p.to&&p.to>=today()?'Ferien '+fmt(p.from)+' bis '+fmt(p.to):'';
     const info=[offTxt,...(p.rules||[]).filter(Boolean).map(ruleTxt),vacTxt].filter(Boolean).join(' · ');
     const right=editing
-      ?`<span class="btns"><button class="sm" data-a="up" data-i="${i}" aria-label="Nach oben" ${i?'':'disabled'}>↑</button><button class="sm" data-a="dn" data-i="${i}" aria-label="Nach unten" ${i<S.order.length-1?'':'disabled'}>↓</button><button class="sm rm" data-a="rm" data-i="${i}" aria-label="${esc(p.name)} entfernen" title="Entfernen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12M9 7V4h6v3"/></svg></button><button class="sm tog" data-a="tog" data-i="${i}" aria-expanded="${OPEN.has(p.id)}" aria-label="${esc(p.name)} ${OPEN.has(p.id)?'zuklappen':'bearbeiten'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></span>`
+      ?`<span class="btns"><button class="sm rm" data-a="rm" data-i="${i}" aria-label="${esc(p.name)} entfernen" title="Entfernen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12M9 7V4h6v3"/></svg></button><button class="sm tog" data-a="tog" data-i="${i}" aria-expanded="${OPEN.has(p.id)}" aria-label="${esc(p.name)} ${OPEN.has(p.id)?'zuklappen':'bearbeiten'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></span>`
       :!(c||manual)?(w&&!manual?'':`<span class="seg lock" aria-hidden="true"><button class="da" disabled tabindex="-1">Da</button><button disabled tabindex="-1">Weg</button></span>`):`<span class="seg${w&&!manual?' lock':''}" role="group" aria-label="${esc(p.name)} heute"><button class="${w?'':'da'}" data-a="set" data-v="da" data-i="${i}" aria-pressed="${!w}" ${w&&!manual?'disabled':''}>Da</button><button class="${w?'weg':''}" data-a="set" data-v="weg" data-i="${i}" aria-pressed="${!!w}" ${w&&!manual?'disabled':''}>Weg</button></span>`;
     const more=editing?`<div class="more">
       <div class="vac"><span>Name:</span><input type="text" id="n${i}" value="${esc(p.name)}" data-a="name" data-i="${i}" style="width:min(220px,100%)"></div>
