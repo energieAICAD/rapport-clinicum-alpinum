@@ -214,8 +214,7 @@ li:nth-child(4).cmp{margin-top:6px}
 .page .fab:hover:not(:disabled){transform:scale(1.05);box-shadow:0 0 0 9px rgb(255 255 255/.22),0 14px 28px -8px rgb(0 0 0/.6)}
 .page .fab:active:not(:disabled){transform:scale(.96)}
 .page .fab:disabled{opacity:.45;box-shadow:none}
-.dinfo{margin:0;font-size:14px;line-height:1.35;opacity:.9;max-width:34ch}
-.dinfo b{display:block;font-weight:600;font-size:16px;opacity:1}
+.dtxt{font-weight:600;font-size:17px;cursor:pointer;line-height:1.25}
 .dtxt small{display:block;font-weight:400;font-size:13px;opacity:.75}
 .page .ghost{margin-left:auto;width:52px;height:52px;min-height:0;padding:0;border-radius:50%;border:1.5px solid rgb(255 255 255/.45);background:rgb(255 255 255/.12);color:#fff;display:grid;place-items:center;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:none}
 .page .ghost svg{width:20px;height:20px}
@@ -507,10 +506,12 @@ ol.editing li.open .tog{background:var(--blue);color:var(--blueink);border-color
         <p class="role" id="role"></p>
         <div class="week" id="week"></div>
         <div class="dact" id="dact">
-          <p class="dinfo" id="dinfo"></p>
+          <button class="fab" id="done" aria-label="Vorgestellt, weiter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+          <label class="dtxt" for="done">Vorgestellt<small>antippen zum Weiterschalten</small></label>
           <button class="ghost swb" id="swap" aria-label="Termin tauschen" title="Termin tauschen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4L3 8l4 4"/><path d="M3 8h13"/><path d="M17 20l4-4-4-4"/><path d="M21 16H8"/></svg></button>
           <button class="ghost" id="undo" disabled aria-label="Rückgängig" title="Rückgängig"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-2"/></svg></button>
         </div>
+        <div class="thanks" id="thanks" aria-live="polite"><span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><b id="thx"></b></div>
         <svg class="mts" viewBox="0 0 600 160" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
           <path fill="currentColor" opacity=".05" d="M0 160V118L70 92 128 112 196 58 250 96 300 70 352 104 420 40 470 84 520 66 600 108V160Z"/>
           <path fill="currentColor" opacity=".08" d="M220 160 318 74 344 92 410 22 452 66 476 54 540 118 600 132V160Z"/>
@@ -547,7 +548,7 @@ ol.editing li.open .tog{background:var(--blue);color:var(--blueink);border-color
       <li><b>Wechselnde Tage.</b> Wer letzte Woche am Montag dran war, bekommt diese Woche möglichst einen anderen Tag.</li>
       <li><b>Freie Tage zählen.</b> Freie Wochentage, besondere freie Tage, Ferien und Feiertage in Liechtenstein werden automatisch berücksichtigt.</li>
       <li><b>Wer fehlt, rückt nach.</b> Bei der heutigen Person auf «Weg» tippen: Jemand anderes übernimmt heute, die abgemeldete Person bekommt den nächsten möglichen Tag.</li>
-      <li><b>Nach dem Rapport</b> speichert die App 30 Minuten nach Rapport-Ende von selbst, wer vorgestellt hat (Monatsübersicht und Statistik). Dafür muss die App danach auf einem Gerät geöffnet werden. Fehlt die heutige Person, vorher auf «Weg» tippen.</li>
+      <li><b>Nach dem Rapport</b> auf den runden Haken tippen. Das wird in der Monatsübersicht und in der Statistik gespeichert. Vergisst es jemand, speichert die App es 30 Minuten nach Rapport-Ende selbst, sobald sie auf einem Gerät offen ist (abschaltbar unter Rapport-Tage).</li>
       <li><b>Tauschen:</b> Auf die Pfeile neben dem Haken tippen (oder direkt einen Tag in der Wochenvorschau), dann den zweiten Tag antippen. Die beiden tauschen nur diese Termine, die faire Reihenfolge danach bleibt gleich. Rückgängig ist möglich. Zum Blättern nach links wischen.</li>
       <li><b>Für alle gleich.</b> Änderungen erscheinen sofort auf allen verbundenen Handys (grüner Punkt oben).</li>
     </ol>
@@ -631,6 +632,7 @@ ol.editing li.open .tog{background:var(--blue);color:var(--blueink);border-color
     <p class="rdsd">An welchen Wochentagen findet der Rapport statt? Nur an eingeschalteten Tagen läuft der Turnus weiter.</p>
     <div class="days rdsgrid" id="rdbtn"></div>
     <div class="holrow"><div><b>Rapport-Beginn</b><span>Für den Countdown unter der Karte</span></div><input type="time" id="rapTime" style="width:auto"></div>
+    <div class="holrow"><div><b>Automatisch «Vorgestellt»</b><span id="autoTxt">30 Min. nach Rapport-Ende, falls niemand tippt</span></div><button type="button" class="tgl" id="autoT" role="switch" aria-checked="true" aria-label="Automatisch Vorgestellt"><i></i></button></div>
     <div class="holrow"><div><b>Feiertage in Liechtenstein überspringen</b><span id="holNext"></span></div><button type="button" class="tgl" id="holT" role="switch" aria-checked="true" aria-label="Feiertage überspringen"><i></i></button></div>
     <button class="rdsok" id="rdsOk">Fertig</button>
   </div>
@@ -800,7 +802,7 @@ function render(){
   const hr=new Date().getHours(),greet=hr<11?'Guten Morgen':hr<17?'Guten Tag':'Guten Abend';
   const rd=isRapDay(),wdn=DAYNAME[new Date().getDay()];
   $('lbl').textContent=greet;
-  $('dact').hidden=!S.order.length;
+  $('dact').hidden=!rd;$('done').hidden=false;
   $('extra').hidden=true;
   $('extra').lastElementChild.textContent=S.extra===today()?'Ausnahme aufheben':'Heute ausnahmsweise Rapport';
   $('rdbtn').innerHTML=ALL.map(([d,l])=>`<button type="button" class="${rapDays().includes(d)?'rd':''}" data-d="${d}" aria-pressed="${rapDays().includes(d)}">${l}</button>`).join('');
@@ -809,10 +811,7 @@ function render(){
   else if(!cur&&loggedToday()){const L=S.log.filter(l=>l.d===today()).pop(),f=forecast(1)[0];$('who').textContent=L.name;$('role').textContent='hat heute vorgestellt ✓'+(f&&f.p?' · nächster Rapport: '+f.p.name:'')}
   else if(!cur){$('who').textContent='Niemand da';$('role').textContent='Alle fehlen heute'}
   else{$('who').textContent=cur.name;const nx=forecast(2)[1];$('role').textContent='stellt heute vor'+(nx&&nx.p?' · danach '+nx.p.name:'')}
-  $('swap').disabled=S.order.length<2;$('swap').classList.toggle('on',swapSel>=0);$('swap').setAttribute('aria-pressed',swapSel>=0);$('undo').disabled=!prev;
-  {const el=$('dinfo');if(cur){const at=autoAt();el.innerHTML='<b></b><span></span>';el.firstChild.textContent=new Date()<at?'Wird um '+hhmm(at)+' gespeichert':'Wird gleich gespeichert';el.lastChild.textContent='Hat '+cur.name+' gefehlt? Unten auf «Weg» tippen.'}
-   else if(rd&&loggedToday()){el.innerHTML='<b>Heute erledigt</b><span>Tauschen ist weiterhin möglich.</span>'}
-   else el.innerHTML='<b>Tauschen</b><span>Pfeile antippen, dann zwei Tage wählen.</span>'}
+  $('done').disabled=!cur||doneBusy;$('swap').disabled=doneBusy||S.order.length<2;$('swap').classList.toggle('on',swapSel>=0);$('swap').setAttribute('aria-pressed',swapSel>=0);$('undo').disabled=!prev||doneBusy;
   $('empty').hidden=!!S.order.length;
   $('edit').hidden=true;
   const FC=forecast(30),fi=new Map(FC.map((f,k)=>[iso(f.d),k])),pages=[];{const T=new Date();T.setHours(0,0,0,0);const m0=new Date(T);m0.setDate(m0.getDate()-((m0.getDay()+6)%7));for(let w=0;w<5;w++){const cells=[];for(let i=0;i<7;i++){const d=new Date(m0);d.setDate(d.getDate()+w*7+i);if(d<T||!rapDays().includes(d.getDay()))continue;const ds=iso(d),hn=holName(d);if(hn)cells.push({hol:hn,d});else if(fi.has(ds))cells.push({k:fi.get(ds)})}const a=new Date(m0);a.setDate(a.getDate()+w*7);const e=new Date(a);e.setDate(e.getDate()+4);if(cells.length)pages.push({lab:w===0?'Diese Woche':w===1?'Nächste Woche':a.getDate()+'.'+(a.getMonth()===e.getMonth()?'':' '+MONN[a.getMonth()].slice(0,3)+'.')+' – '+e.getDate()+'. '+MONN[e.getMonth()].slice(0,3)+'.',cells})}}
@@ -868,6 +867,7 @@ async function save(keepUndo){
 const clone=o=>JSON.parse(JSON.stringify(o));
 
 // Sperre gegen Doppeltipp: während der Animation und kurz danach zählt kein zweiter Tipp
+var doneBusy=false;
 function markDone(cur){
   prev=clone(S);
   S.order=S.order.filter(p=>p.id!==cur.id).concat(cur);
@@ -877,17 +877,29 @@ function markDone(cur){
 }
 // ---- Automatisch «Vorgestellt»: 30 Min. nach Rapport-Ende (Beginn + 20 Min.), falls niemand getippt hat
 const AUTO_AFTER=20+30;
-const autoAt=()=>{const [h,m]=rapT().split(':').map(Number),d=new Date();d.setHours(h,m+AUTO_AFTER,0,0);return d};
-const hhmm=d=>d.toLocaleTimeString('de-CH',{hour:'2-digit',minute:'2-digit'});
-function autoDue(now){if(!isRapDay()||loggedToday()||(S.autoHold&&now<new Date(S.autoHold)))return false;
+const autoOn=()=>S.autoDone!==false;
+function autoDue(now){if(!autoOn()||doneBusy||S.noAuto===today()||!isRapDay()||loggedToday())return false;
   const [h,m]=rapT().split(':').map(Number),due=new Date(now);due.setHours(h,m+AUTO_AFTER,0,0);return now>=due}
 let autoChk=Date.now();   // erste Prüfung erst nach 30 Sek., damit der Team-Stand zuerst geladen ist
 function autoCheck(now){if(now-autoChk<30000)return;autoChk=+now;if(team&&syncState!=='on')return;if(!autoDue(now))return;const cur=current();if(!cur)return;
-  markDone(cur);toast(cur.name+' als «vorgestellt» gespeichert')}
-$('undo').onclick=()=>{if(!prev)return;S=prevAfter?merge3(prevAfter,prev,S):prev;prev=null;prevAfter=null;
-  // Wurde der heutige Eintrag zurückgenommen: 10 Min. Pause, damit man z. B. die Person auf «Weg» setzen kann
-  if(!loggedToday()&&isRapDay()&&new Date()>=autoAt()){const h=new Date(Date.now()+10*60000);S.autoHold=h.toISOString();toast('Zurückgenommen. Um '+hhmm(h)+' wird wieder gespeichert. Hat jemand gefehlt, jetzt auf «Weg» tippen.')}
-  save(true)};
+  markDone(cur);toast(cur.name+' automatisch als «Vorgestellt» gespeichert')}
+$('done').onclick=()=>{
+  if(doneBusy)return;
+  const cur=current();if(!cur)return;
+  doneBusy=true;$('done').disabled=true;swapSel=-1;swapErr='';
+  const unlock=()=>{doneBusy=false;render()};
+  const who=$('who'),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  who.classList.remove('in');who.classList.add('out');
+  $('thx').textContent='Danke, '+cur.name;
+  setTimeout(()=>$('thanks').classList.add('show'),still?0:200);
+  setTimeout(()=>$('thanks').classList.remove('show'),still?900:1250);
+  setTimeout(()=>{
+  who.classList.remove('out');void who.offsetWidth;who.classList.add('in');
+  markDone(cur);
+  setTimeout(unlock,1500);
+  },still?900:1450);
+};
+$('undo').onclick=()=>{if(!prev||doneBusy)return;S=prevAfter?merge3(prevAfter,prev,S):prev;prev=null;prevAfter=null;if(!loggedToday()&&autoDue(new Date()))S.noAuto=today();save(true)};
 $('extra').onclick=()=>{S.extra=S.extra===today()?'':today();setMenu(false);save()};
 $('rdbtn').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=+b.dataset.d,c=rapDays();S.days=c.includes(d)?c.filter(x=>x!==d):c.concat(d);save()};
 $('edit').onclick=()=>{editing=false;showRd=false;render()};
@@ -1150,6 +1162,11 @@ function renderHol(){const on=holOn();$('holT').classList.toggle('on',on);$('hol
   const t=new Date(),y=t.getFullYear(),L=[...Object.entries(holidays(y)),...Object.entries(holidays(y+1))].filter(([d])=>d>=today()).sort().slice(0,3);
   $('holNext').textContent='Nächste: '+L.map(([d,n])=>{const [a,b,c]=d.split('-').map(Number);return n+' ('+new Date(a,b-1,c).toLocaleDateString('de-CH',{day:'numeric',month:'numeric'})+')'}).join(', ')}
 $('holT').onclick=()=>{S.skipHol=!holOn();save();renderHol()};
+const renderAuto=()=>{const on=autoOn();$('autoT').classList.toggle('on',on);$('autoT').setAttribute('aria-checked',on);
+  const [h,m]=rapT().split(':').map(Number),d=new Date();d.setHours(h,m+AUTO_AFTER,0,0);
+  $('autoTxt').textContent=on?'Falls niemand tippt, um '+d.toLocaleTimeString('de-CH',{hour:'2-digit',minute:'2-digit'})+' (30 Min. nach Rapport-Ende)':'Aus: nur von Hand weiterschalten'};
+$('autoT').onclick=()=>{S.autoDone=!autoOn();save();renderAuto()};
+$('m-days').addEventListener('click',renderAuto);
 $('m-days').addEventListener('click',renderHol);
 // ---- Kalender-Export
 const pad=n=>String(n).padStart(2,'0');
@@ -1200,7 +1217,7 @@ function tick(){const now=new Date(),p2=n=>String(n).padStart(2,'0');
     else{const tm=new Date(now);tm.setDate(tm.getDate()+1);t='Nächster Rapport: '+(iso(st)===iso(tm)?'morgen':st.toLocaleDateString('de-CH',{weekday:'short'}).replace('.',''))+', '+rapT()}}
   autoCheck(now);
   msg.textContent=t;bar.style.width=w+'%';box.className='clock '+cls;$('clock').querySelector('.cbar').hidden=!w}
-$('rapTime').addEventListener('change',e=>{if(/^\d\d:\d\d$/.test(e.target.value)){S.rapTime=e.target.value;save();tick();render()}});
+$('rapTime').addEventListener('change',e=>{if(/^\d\d:\d\d$/.test(e.target.value)){S.rapTime=e.target.value;save();tick();renderAuto()}});
 $('m-days').addEventListener('click',()=>{$('rapTime').value=rapT()});
 tick();setInterval(tick,1000);
 
