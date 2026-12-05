@@ -1,0 +1,48 @@
+{
+  "rules": {
+    "teams": {
+      "$team": {
+        "state": {
+          ".read": "$team.matches(/^[A-Za-z0-9]{20,64}$/)",
+          ".write": "$team.matches(/^[A-Za-z0-9]{20,64}$/)",
+          "order": {
+            "$i": {
+              ".validate": "newData.hasChildren(['id', 'name'])",
+              "id": { ".validate": "newData.isString() && newData.val().length <= 40" },
+              "name": { ".validate": "newData.isString() && newData.val().length <= 60" },
+              "from": { ".validate": "newData.isString() && newData.val().length <= 10" },
+              "to": { ".validate": "newData.isString() && newData.val().length <= 10" },
+              "off": { "$d": { ".validate": "newData.isNumber()" } },
+              "rules": {
+                "$r": {
+                  "$f": { ".validate": "newData.isNumber() || (newData.isString() && newData.val().length <= 12)" }
+                }
+              },
+              "$other": { ".validate": "newData.isBoolean() || newData.isNumber() || (newData.isString() && newData.val().length <= 100)" }
+            }
+          },
+          "log": {
+            "$i": {
+              ".validate": "newData.hasChildren(['d', 'id'])",
+              "d": { ".validate": "newData.isString() && newData.val().length <= 10" },
+              "id": { ".validate": "newData.isString() && newData.val().length <= 40" },
+              "name": { ".validate": "newData.isString() && newData.val().length <= 60" },
+              "$other": { ".validate": false }
+            }
+          },
+          "absent": {
+            "date": { ".validate": "newData.isString() && newData.val().length <= 10" },
+            "ids": { "$i": { ".validate": "newData.isString() && newData.val().length <= 40" } },
+            "$other": { ".validate": false }
+          },
+          "days": { "$i": { ".validate": "newData.isNumber()" } },
+          "pins": { "$date": { ".validate": "$date.length === 10 && newData.isString() && newData.val().length <= 40" } },
+          "skipHol": { ".validate": "newData.isBoolean()" },
+          "extra": { ".validate": "newData.isString() && newData.val().length <= 10" },
+          "rapTime": { ".validate": "newData.isString() && newData.val().length <= 5" },
+          "$other": { ".validate": "newData.isBoolean() || newData.isNumber() || (newData.isString() && newData.val().length <= 100)" }
+        }
+      }
+    }
+  }
+}
