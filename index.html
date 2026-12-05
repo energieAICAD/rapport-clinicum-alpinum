@@ -381,7 +381,8 @@ body,.top,.page,li,.sbox,.menu{transition:background-color .3s,color .3s}
 .fsend b{display:block;font:500 14px Jost,sans-serif;letter-spacing:.04em;color:var(--ink)}
 .fsend span{font-size:12px}
 .fdev{margin-left:auto;font-size:11px;line-height:1.5;letter-spacing:.04em;opacity:.7;white-space:nowrap;text-align:right}
-#fver{font-size:10px;opacity:.85}
+#fdevT,#fver{display:inline-block;white-space:nowrap}
+#fver{font-size:10px;letter-spacing:0;opacity:.85}
 .boot .foot{animation:rise .5s .65s cubic-bezier(.2,.8,.2,1) both}
 
 .qrbox{display:grid;justify-items:center;gap:6px;margin:6px 0 4px}
@@ -466,7 +467,7 @@ body,.top,.page,li,.sbox,.menu{transition:background-color .3s,color .3s}
       <svg class="fmt" viewBox="0 0 160 70" aria-hidden="true"><path d="M6 64 L42 26 L52 36 L76 6 L108 48 L118 40 L154 64" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M76 6 L68 22 M76 6 L83 18" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg>
       <div><b>Clinicum Alpinum · Gaflei</b><span>Interne App · keine Patientendaten</span></div>
     </div>
-    <span class="fdev">Entwicklung: DB<br><span id="fver">Software: 05.12.26</span></span>
+    <span class="fdev"><span id="fdevT">Entwicklung: DB</span><br><span id="fver">Software: 05.12.26</span></span>
   </footer>
 </div>
 
@@ -560,6 +561,7 @@ body,.top,.page,li,.sbox,.menu{transition:background-color .3s,color .3s}
 <script>
 {
 const $=id=>document.getElementById(id);
+{const fit=()=>{const a=document.getElementById('fdevT'),b=document.getElementById('fver');if(!a||!b)return;b.style.fontSize='10px';const wa=a.getBoundingClientRect().width,wb=b.getBoundingClientRect().width;if(wa&&wb)b.style.fontSize=(10*wa/wb).toFixed(2)+'px'};(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(fit);setTimeout(fit,300);addEventListener('resize',fit)}
 {
   const KEY='rapport-theme',root=document.documentElement;
   const sys=()=>matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
