@@ -415,6 +415,25 @@ body,.top,.page,li,.sbox,.menu{transition:background-color .3s,color .3s}
 .ce.plan .av{box-shadow:none;outline:1.5px dashed currentColor;outline-offset:1px}
 .clegend{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 2px 0;font-size:13px;color:var(--mute)}
 .clegend .ce{display:inline-flex}
+
+.stseg{margin:0 0 12px}
+.stseg button{min-height:34px;padding:5px 14px;border:0;border-radius:999px;background:transparent;box-shadow:none;color:var(--mute);font:600 13px Inter,sans-serif}
+.stseg button.da{background:var(--blue);color:var(--blueink)}
+.stseg button:hover{transform:none;box-shadow:none}
+.stab{width:100%;border-collapse:separate;border-spacing:4px;font-size:14px}
+.stab th{font:500 13px Jost,sans-serif;color:var(--mute);font-weight:500;text-align:center;padding:2px}
+.stab th.stn{text-align:left;color:var(--ink);font:600 14px Inter,sans-serif;white-space:nowrap}
+.stn{display:flex;align-items:center;gap:8px}
+.stab td{position:relative;height:40px;min-width:40px;text-align:center;background:var(--surf);border-radius:10px;overflow:hidden}
+.stab td .sc{position:absolute;inset:0;border-radius:10px}
+.stab td b{position:relative;font:600 14px Inter,sans-serif;color:#fff;text-shadow:0 1px 2px rgb(0 0 0/.35)}
+.stab td.soff{background:transparent;box-shadow:inset 0 0 0 1px var(--line)}
+.sx{color:var(--mute)}
+.stab td.stot{background:transparent;font:600 15px Inter,sans-serif;color:var(--ink)}
+.stleg{display:flex;gap:14px;margin:12px 2px 0;font-size:12px;color:var(--mute)}
+.stleg span{display:flex;align-items:center;gap:6px}
+.stleg i{width:14px;height:14px;border-radius:4px;background:var(--blue);display:inline-block}
+@media(max-width:520px){.stn>span:not(.av){display:none}.stab td{min-width:34px;height:36px}}
 </style>
 </head>
 <body>
@@ -427,6 +446,7 @@ body,.top,.page,li,.sbox,.menu{transition:background-color .3s,color .3s}
     <button id="extra"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4M12 12.5v5M9.5 15h5"/></svg><span>Heute ausnahmsweise Rapport</span></button>
     <hr>
     <button id="m-cal"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><circle cx="8.5" cy="14" r="1"/><circle cx="12" cy="14" r="1"/><circle cx="15.5" cy="14" r="1"/></svg><span>Monatsübersicht</span></button>
+    <button id="m-stat"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg><span>Wochentags-Statistik</span></button>
     <button id="m-ics"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4M12 12.5v5M9.5 15l2.5 2.5 2.5-2.5"/></svg><span>In Kalender übernehmen</span></button>
     <button id="m-bak"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11M7.5 9.5L12 14l4.5-4.5"/><path d="M4 15v3a2 2 0 002 2h12a2 2 0 002-2v-3"/></svg><span>Sicherung</span></button>
     <button id="m-team" hidden><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 0113.7-5.6M20 12a8 8 0 01-13.7 5.6"/><path d="M18 3v4h-4M6 21v-4h4"/></svg><span>Team-Verbindung</span></button>
@@ -475,6 +495,15 @@ body,.top,.page,li,.sbox,.menu{transition:background-color .3s,color .3s}
   </footer>
 </div>
 
+<div class="sheet" id="stat" hidden role="dialog" aria-modal="true" aria-labelledby="statT">
+  <div class="sbox sbox-m">
+    <div class="shead"><h2 id="statT">Wochentags-Statistik</h2><button class="cnav cx" id="statX" aria-label="Schliessen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="seg stseg" role="group" aria-label="Zeitraum"><button type="button" data-m="past">Bisher</button><button type="button" data-m="plan">Geplant (1 Monat)</button></div>
+    <p class="rdsd" id="statD"></p>
+    <div class="scroll"><table class="stab" id="statTab"></table></div>
+    <p class="stleg"><span><i style="opacity:.25"></i>selten</span><span><i style="opacity:.6"></i></span><span><i></i>oft</span></p>
+  </div>
+</div>
 <div class="sheet" id="ics" hidden role="dialog" aria-modal="true" aria-labelledby="icsT">
   <div class="sbox sbox-s">
     <div class="shead"><h2 id="icsT">In Kalender übernehmen</h2><button class="cnav cx" id="icsX" aria-label="Schliessen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -654,7 +683,7 @@ function buildPlan(N){
     const ab=new Set(w===0&&S.absent&&S.absent.date===tIso?S.absent.ids:[]),rankOf={};ppl.slice().sort((a,b)=>{const xa=ab.has(a.id)?0:1,xb=ab.has(b.id)?0:1;if(xa!==xb)return xa-xb;const la=lastD[a.id]||'',lb=lastD[b.id]||'';return la<lb?-1:la>lb?1:S.order.indexOf(a)-S.order.indexOf(b)}).forEach((p,k)=>rankOf[p.id]=k);
     const P=ppl.length,D=days.length,av=days.map(d=>ppl.map(p=>!whyOn(p,d,iso(d)===tIso)));
     const cost=(pi,di)=>{const p=ppl[pi],wd=days[di].getDay(),pin=pins[iso(days[di])];return (pin&&pin!==p.id?500:0)+(pin===p.id?-500:0)+(lastW[p.id]===wd?100:0)+(prevW[p.id]===wd?30:0)+(P-rankOf[p.id])*di*3};
-    const memo=new Map(),best=(di,mask)=>{if(di===D){let c=0;for(let k=0;k<P;k++)if(!(mask>>k&1))c+=1000+(P-rankOf[ppl[k].id])*10;return [c,[]]}
+    const memo=new Map(),best=(di,mask)=>{if(di===D){let c=0;for(let k=0;k<P;k++)if(!(mask>>k&1))c+=1000+(P-rankOf[ppl[k].id])*250;return [c,[]]}
       const key=di*65536+mask;if(memo.has(key))return memo.get(key);
       let b=best(di+1,mask),res=[b[0]+(pins[iso(days[di])]?0:0),[-1,...b[1]]];
       for(let k=0;k<P;k++)if(!(mask>>k&1)&&av[di][k]){const r2=best(di+1,mask|1<<k),c=r2[0]+cost(k,di);if(c<res[0])res=[c,[k,...r2[1]]]}
@@ -981,6 +1010,29 @@ function tick(){const now=new Date(),p2=n=>String(n).padStart(2,'0');
 $('rapTime').addEventListener('change',e=>{if(/^\d\d:\d\d$/.test(e.target.value)){S.rapTime=e.target.value;save();tick()}});
 $('m-days').addEventListener('click',()=>{$('rapTime').value=rapT()});
 tick();setInterval(tick,1000);
+
+// ---- Wochentags-Statistik
+let statMode='';
+function renderStat(){
+  const L=S.log||[];if(!statMode)statMode=L.length>=5?'past':'plan';
+  document.querySelectorAll('.stseg button').forEach(b=>b.className=b.dataset.m===statMode?'da':'');
+  const days=[1,2,3,4,5,6,0].filter(d=>rapDays().includes(d)),cnt={};S.order.forEach(p=>cnt[p.id]={});
+  let n=0,from='',to='';
+  if(statMode==='past'){L.forEach(l=>{if(!cnt[l.id])return;const [y,m,d]=l.d.split('-').map(Number),wd=new Date(y,m-1,d).getDay();cnt[l.id][wd]=(cnt[l.id][wd]||0)+1;n++;if(!from||l.d<from)from=l.d;if(!to||l.d>to)to=l.d})}
+  else{const lim=new Date();lim.setHours(0,0,0,0);lim.setMonth(lim.getMonth()+1);forecast(31).forEach(f=>{if(!f.p||f.d>lim||!cnt[f.p.id])return;const wd=f.d.getDay();cnt[f.p.id][wd]=(cnt[f.p.id][wd]||0)+1;n++})}
+  const mx=Math.max(1,...S.order.flatMap(p=>days.map(d=>cnt[p.id][d]||0)));
+  const fd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('de-CH',{day:'numeric',month:'numeric',year:'2-digit'})};
+  $('statD').textContent=statMode==='past'?(n?n+' Rapporte vom '+fd(from)+' bis '+fd(to)+'. Je gleichmässiger die Farben, desto fairer.':'Noch keine Rapporte erfasst. Schau dir die Planung an.'):'So verteilt die Planung den nächsten Monat ('+n+' Rapporte). Freie Tage, Ferien und Feiertage sind berücksichtigt.';
+  const DL={0:'So',1:'Mo',2:'Di',3:'Mi',4:'Do',5:'Fr',6:'Sa'};
+  $('statTab').innerHTML=`<thead><tr><th></th>${days.map(d=>`<th>${DL[d]}</th>`).join('')}<th>Total</th></tr></thead><tbody>${S.order.map(p=>{const tot=days.reduce((a,d)=>a+(cnt[p.id][d]||0),0),c=colorOf(p);
+    return `<tr><th class="stn">${av(p,1)}<span>${esc(p.name)}</span></th>${days.map(d=>{const v=cnt[p.id][d]||0,off=(p.off||[]).includes(d);return `<td class="${off?'soff':''}" title="${off?'freier Tag':v+'×'}">${off?'<span class="sx">–</span>':`<span class="sc" style="background:${v?c:'transparent'};opacity:${v?(0.25+0.75*v/mx).toFixed(2):1}"></span><b>${v||''}</b>`}</td>`}).join('')}<td class="stot">${tot}</td></tr>`}).join('')}</tbody>`;
+}
+document.querySelector('.stseg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;statMode=b.dataset.m;renderStat()});
+const openStat=()=>{setMenu(false);statMode='';renderStat();$('stat').hidden=false;document.body.style.overflow='hidden';$('statX').focus()};
+const closeStat=()=>{$('stat').hidden=true;document.body.style.overflow=''};
+$('m-stat').onclick=openStat;$('statX').onclick=closeStat;
+$('stat').addEventListener('click',e=>{if(e.target.id==='stat')closeStat()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('stat').hidden)closeStat()});
 $('m-log').onclick=()=>{setMenu(false);$('logbox').scrollIntoView({behavior:'smooth',block:'center'})};
 const listClick=e=>{
   const b=e.target.closest('button');if(!b)return;
