@@ -543,7 +543,7 @@ ol.editing li.open .tog{background:var(--blue);color:var(--blueink);border-color
       <li><b>Wechselnde Tage.</b> Wer letzte Woche am Montag dran war, bekommt diese Woche möglichst einen anderen Tag.</li>
       <li><b>Freie Tage zählen.</b> Freie Wochentage, besondere freie Tage, Ferien und Feiertage in Liechtenstein werden automatisch berücksichtigt.</li>
       <li><b>Wer fehlt, rückt nach.</b> Bei der heutigen Person auf «Weg» tippen: Jemand anderes übernimmt heute, die abgemeldete Person bekommt den nächsten möglichen Tag.</li>
-      <li><b>Nach dem Rapport</b> auf den runden Haken tippen. Das wird in der Monatsübersicht und in der Statistik gespeichert.</li>
+      <li><b>Nach dem Rapport</b> auf den runden Haken tippen. Das wird in der Monatsübersicht und in der Statistik gespeichert. Vergisst es jemand, speichert die App es 30 Minuten nach Rapport-Ende selbst, sobald sie auf einem Gerät offen ist (abschaltbar unter Rapport-Tage).</li>
       <li><b>Tauschen:</b> Auf die Pfeile neben dem Haken tippen (oder direkt einen Tag in der Wochenvorschau), dann den zweiten Tag antippen. Die beiden tauschen nur diese Termine, die faire Reihenfolge danach bleibt gleich. Rückgängig ist möglich. Zum Blättern nach links wischen.</li>
       <li><b>Für alle gleich.</b> Änderungen erscheinen sofort auf allen verbundenen Handys (grüner Punkt oben).</li>
     </ol>
@@ -627,6 +627,7 @@ ol.editing li.open .tog{background:var(--blue);color:var(--blueink);border-color
     <p class="rdsd">An welchen Wochentagen findet der Rapport statt? Nur an eingeschalteten Tagen läuft der Turnus weiter.</p>
     <div class="days rdsgrid" id="rdbtn"></div>
     <div class="holrow"><div><b>Rapport-Beginn</b><span>Für den Countdown unter der Karte</span></div><input type="time" id="rapTime" style="width:auto"></div>
+    <div class="holrow"><div><b>Automatisch «Vorgestellt»</b><span id="autoTxt">30 Min. nach Rapport-Ende, falls niemand tippt</span></div><button type="button" class="tgl" id="autoT" role="switch" aria-checked="true" aria-label="Automatisch Vorgestellt"><i></i></button></div>
     <div class="holrow"><div><b>Feiertage in Liechtenstein überspringen</b><span id="holNext"></span></div><button type="button" class="tgl" id="holT" role="switch" aria-checked="true" aria-label="Feiertage überspringen"><i></i></button></div>
     <button class="rdsok" id="rdsOk">Fertig</button>
   </div>
@@ -862,6 +863,21 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 
 // Sperre gegen Doppeltipp: während der Animation und kurz danach zählt kein zweiter Tipp
 var doneBusy=false;
+function markDone(cur){
+  prev=clone(S);
+  S.order=S.order.filter(p=>p.id!==cur.id).concat(cur);
+  if(!(S.log||[]).some(l=>l.d===today()&&l.id===cur.id))S.log=(S.log||[]).concat({d:today(),id:cur.id,name:cur.name}).slice(-2000);
+  if(S.pins){for(const k in S.pins)if(k<=today())delete S.pins[k]}
+  save(true);
+}
+// ---- Automatisch «Vorgestellt»: 30 Min. nach Rapport-Ende (Beginn + 20 Min.), falls niemand getippt hat
+const AUTO_AFTER=20+30;
+const autoOn=()=>S.autoDone!==false;
+function autoDue(now){if(!autoOn()||doneBusy||S.noAuto===today()||!isRapDay()||loggedToday())return false;
+  const [h,m]=rapT().split(':').map(Number),due=new Date(now);due.setHours(h,m+AUTO_AFTER,0,0);return now>=due}
+let autoChk=Date.now();   // erste Prüfung erst nach 30 Sek., damit der Team-Stand zuerst geladen ist
+function autoCheck(now){if(now-autoChk<30000)return;autoChk=+now;if(team&&syncState!=='on')return;if(!autoDue(now))return;const cur=current();if(!cur)return;
+  markDone(cur);toast(cur.name+' automatisch als «Vorgestellt» gespeichert')}
 $('done').onclick=()=>{
   if(doneBusy)return;
   const cur=current();if(!cur)return;
@@ -874,15 +890,11 @@ $('done').onclick=()=>{
   setTimeout(()=>$('thanks').classList.remove('show'),still?900:1250);
   setTimeout(()=>{
   who.classList.remove('out');void who.offsetWidth;who.classList.add('in');
-  prev=clone(S);
-  S.order=S.order.filter(p=>p.id!==cur.id).concat(cur);
-  if(!(S.log||[]).some(l=>l.d===today()&&l.id===cur.id))S.log=(S.log||[]).concat({d:today(),id:cur.id,name:cur.name}).slice(-2000);
-  if(S.pins){for(const k in S.pins)if(k<=today())delete S.pins[k]}
-  save(true);
+  markDone(cur);
   setTimeout(unlock,1500);
   },still?900:1450);
 };
-$('undo').onclick=()=>{if(!prev||doneBusy)return;S=prevAfter?merge3(prevAfter,prev,S):prev;prev=null;prevAfter=null;save(true)};
+$('undo').onclick=()=>{if(!prev||doneBusy)return;S=prevAfter?merge3(prevAfter,prev,S):prev;prev=null;prevAfter=null;if(!loggedToday()&&autoDue(new Date()))S.noAuto=today();save(true)};
 $('extra').onclick=()=>{S.extra=S.extra===today()?'':today();setMenu(false);save()};
 $('rdbtn').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=+b.dataset.d,c=rapDays();S.days=c.includes(d)?c.filter(x=>x!==d):c.concat(d);save()};
 $('edit').onclick=()=>{editing=false;showRd=false;render()};
@@ -1140,6 +1152,11 @@ function renderHol(){const on=holOn();$('holT').classList.toggle('on',on);$('hol
   const t=new Date(),y=t.getFullYear(),L=[...Object.entries(holidays(y)),...Object.entries(holidays(y+1))].filter(([d])=>d>=today()).sort().slice(0,3);
   $('holNext').textContent='Nächste: '+L.map(([d,n])=>{const [a,b,c]=d.split('-').map(Number);return n+' ('+new Date(a,b-1,c).toLocaleDateString('de-CH',{day:'numeric',month:'numeric'})+')'}).join(', ')}
 $('holT').onclick=()=>{S.skipHol=!holOn();save();renderHol()};
+const renderAuto=()=>{const on=autoOn();$('autoT').classList.toggle('on',on);$('autoT').setAttribute('aria-checked',on);
+  const [h,m]=rapT().split(':').map(Number),d=new Date();d.setHours(h,m+AUTO_AFTER,0,0);
+  $('autoTxt').textContent=on?'Falls niemand tippt, um '+d.toLocaleTimeString('de-CH',{hour:'2-digit',minute:'2-digit'})+' (30 Min. nach Rapport-Ende)':'Aus: nur von Hand weiterschalten'};
+$('autoT').onclick=()=>{S.autoDone=!autoOn();save();renderAuto()};
+$('m-days').addEventListener('click',renderAuto);
 $('m-days').addEventListener('click',renderHol);
 // ---- Kalender-Export
 const pad=n=>String(n).padStart(2,'0');
@@ -1188,8 +1205,9 @@ function tick(){const now=new Date(),p2=n=>String(n).padStart(2,'0');
     else if(same&&min<=60){t=min<=1?'Rapport beginnt gleich':'Rapport in '+min+' Min.';w=Math.max(2,100-diff/36000);cls=min<=5?'soon':''}
     else if(same){t='Rapport um '+rapT()}
     else{const tm=new Date(now);tm.setDate(tm.getDate()+1);t='Nächster Rapport: '+(iso(st)===iso(tm)?'morgen':st.toLocaleDateString('de-CH',{weekday:'short'}).replace('.',''))+', '+rapT()}}
+  autoCheck(now);
   msg.textContent=t;bar.style.width=w+'%';box.className='clock '+cls;$('clock').querySelector('.cbar').hidden=!w}
-$('rapTime').addEventListener('change',e=>{if(/^\d\d:\d\d$/.test(e.target.value)){S.rapTime=e.target.value;save();tick()}});
+$('rapTime').addEventListener('change',e=>{if(/^\d\d:\d\d$/.test(e.target.value)){S.rapTime=e.target.value;save();tick();renderAuto()}});
 $('m-days').addEventListener('click',()=>{$('rapTime').value=rapT()});
 tick();setInterval(tick,1000);
 
