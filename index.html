@@ -434,6 +434,15 @@ body,.top,.page,li,.sbox,.menu{transition:background-color .3s,color .3s}
 .stleg span{display:flex;align-items:center;gap:6px}
 .stleg i{width:14px;height:14px;border-radius:4px;background:var(--blue);display:inline-block}
 @media(max-width:520px){.stn>span:not(.av){display:none}.stab td{min-width:34px;height:36px}}
+
+.rules{display:grid;gap:8px}
+.rules>span:first-child{color:var(--mute);font-size:13px}
+.rchip{display:inline-flex;align-items:center;gap:6px;background:var(--offbg);color:var(--off);border-radius:99px;padding:4px 6px 4px 12px;font-size:13px;font-weight:600;justify-self:start}
+.rchip button{min-height:0;width:24px;height:24px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--off);box-shadow:none;font-size:16px;line-height:1}
+.rlab{font-size:13px;color:var(--mute)}
+.rnone{font-style:normal;color:var(--mute);font-size:13px}
+.radd{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.radd select,.radd input{width:auto;min-height:40px;padding:6px 8px;font-size:15px}
 </style>
 </head>
 <body>
@@ -491,7 +500,7 @@ body,.top,.page,li,.sbox,.menu{transition:background-color .3s,color .3s}
       <svg class="fmt" viewBox="0 0 160 70" aria-hidden="true"><path d="M6 64 L42 26 L52 36 L76 6 L108 48 L118 40 L154 64" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M76 6 L68 22 M76 6 L83 18" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg>
       <div><b>Clinicum Alpinum · Gaflei</b><span>Interne App · keine Patientendaten</span></div>
     </div>
-    <span class="fdev"><span id="fdevT">Entwicklung: DB</span><br><span id="fver">Software: 05.12.26</span></span>
+    <span class="fdev"><span id="fdevT">Entwicklung: DB</span><br><span id="fver">Software: 06.12.26</span></span>
   </footer>
 </div>
 
@@ -647,10 +656,18 @@ let S={order:[],absent:{date:'',ids:[]},log:[]};
 let swapSel=-1,fileH=null,bakState='none',prev=null,editing=false,showRd=false,doc=null,mode='local';
 const LS='rapport-queue-v3';
 
+function ruleHit(p,d){const R=p.rules||[];if(!R.length)return false;const t=iso(d),wd=d.getDay();
+  for(const r of R){if(!r)continue;
+    if(r.t==='date'&&r.date===t)return true;
+    if(r.t==='bi'&&wd===+r.wd&&r.start&&t>=r.start){const [y,m,dd]=r.start.split('-').map(Number),s0=new Date(y,m-1,dd);s0.setDate(s0.getDate()-((s0.getDay()+6)%7));const m0=new Date(d);m0.setHours(0,0,0,0);m0.setDate(m0.getDate()-((m0.getDay()+6)%7));if(Math.round((m0-s0)/6048e5)%2===0)return true}
+    if(r.t==='mon'&&wd===+r.wd){const n=+r.n,dim=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();if(n>0?Math.ceil(d.getDate()/7)===n:d.getDate()+7>dim)return true}}
+  return false}
+const ruleTxt=r=>{const W=DAYNAME[+r.wd]||'';if(r.t==='date')return 'am '+fmt(r.date);if(r.t==='bi')return 'alle 2 Wochen am '+W+' (ab '+fmt(r.start)+')';if(r.t==='mon')return 'jeden '+(+r.n>0?r.n+'.':'letzten')+' '+W+' im Monat';return ''};
 function why(p){
   const t=today(),wd=new Date().getDay();
   if(S.absent&&S.absent.date===t&&S.absent.ids.includes(p.id))return 'heute weg';
   if((p.off||[]).includes(wd))return 'freier Tag';
+  if(ruleHit(p,new Date()))return 'freier Tag';
   if(p.from&&p.to&&t>=p.from&&t<=p.to)return 'Ferien';
   return '';
 }
@@ -662,6 +679,7 @@ function whyOn(p,d,isToday){
   const t=iso(d),wd=d.getDay();
   if(isToday&&S.absent&&S.absent.date===t&&S.absent.ids.includes(p.id))return 'heute weg';
   if((p.off||[]).includes(wd))return 'freier Tag';
+  if(ruleHit(p,d))return 'freier Tag';
   if(p.from&&p.to&&t>=p.from&&t<=p.to)return 'Ferien';
   return '';
 }
@@ -728,7 +746,7 @@ function render(){
     const w=why(p),c=cur&&cur.id===p.id,manual=w==='heute weg';
     const offTxt=(p.off||[]).length?'frei am '+(p.off).map(d=>DAYNAME[d]).join(', '):'';
     const vacTxt=p.from&&p.to&&p.to>=today()?'Ferien '+fmt(p.from)+' bis '+fmt(p.to):'';
-    const info=[offTxt,vacTxt].filter(Boolean).join(' · ');
+    const info=[offTxt,...(p.rules||[]).filter(Boolean).map(ruleTxt),vacTxt].filter(Boolean).join(' · ');
     const right=editing
       ?`<span class="btns"><button class="sm" data-a="up" data-i="${i}" aria-label="Nach oben" ${i?'':'disabled'}>↑</button><button class="sm" data-a="dn" data-i="${i}" aria-label="Nach unten" ${i<S.order.length-1?'':'disabled'}>↓</button><button class="sm rm" data-a="rm" data-i="${i}" aria-label="${esc(p.name)} entfernen" title="Entfernen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12M9 7V4h6v3"/></svg></button></span>`
       :!(c||manual)?(w&&!manual?'':`<span class="seg lock" aria-hidden="true"><button class="da" disabled tabindex="-1">Da</button><button disabled tabindex="-1">Weg</button></span>`):`<span class="seg${w&&!manual?' lock':''}" role="group" aria-label="${esc(p.name)} heute"><button class="${w?'':'da'}" data-a="set" data-v="da" data-i="${i}" aria-pressed="${!w}" ${w&&!manual?'disabled':''}>Da</button><button class="${w?'weg':''}" data-a="set" data-v="weg" data-i="${i}" aria-pressed="${!!w}" ${w&&!manual?'disabled':''}>Weg</button></span>`;
@@ -736,6 +754,16 @@ function render(){
       <div class="vac"><span>Name:</span><input type="text" id="n${i}" value="${esc(p.name)}" data-a="name" data-i="${i}" style="width:min(220px,100%)"></div>
       <div class="days"><span>Freie Tage:</span>${DAYS.map(([d,l])=>`<button type="button" class="${(p.off||[]).includes(d)?'on':''}" data-a="day" data-d="${d}" data-i="${i}">${l}</button>`).join('')}</div>
       <div class="vac"><span>Ferien:</span><input type="date" id="f${i}" value="${esc(p.from||'')}" data-a="from" data-i="${i}"><em>bis</em><input type="date" id="t${i}" value="${esc(p.to||'')}" data-a="to" data-i="${i}">${p.from||p.to?`<button type="button" class="sm" data-a="clr" data-i="${i}">Löschen</button>`:''}</div>
+      <div class="rules"><span>Besondere freie Tage:</span>
+        ${(p.rules||[]).filter(Boolean).map((r,k)=>`<span class="rchip">${esc(ruleTxt(r))}<button type="button" data-a="rdel" data-k="${k}" data-i="${i}" aria-label="Entfernen">×</button></span>`).join('')||'<em class="rnone">keine</em>'}
+        <div class="radd">
+          <select id="rt${i}" data-rt="${i}"><option value="bi">jede 2. Woche</option><option value="mon">einmal im Monat</option><option value="date">einzelner Tag</option></select>
+          <select id="rn${i}" hidden><option value="1">1.</option><option value="2">2.</option><option value="3">3.</option><option value="4">4.</option><option value="-1">letzter</option></select>
+          <select id="rw${i}" hidden>${DAYS.map(([d])=>`<option value="${d}">${DAYNAME[d]}</option>`).join('')}</select>
+          <span class="rlab" id="rl${i}">erster freier Tag:</span><input type="date" id="rd${i}" title="erster freier Tag">
+          <button type="button" class="sm" data-a="radd" data-i="${i}">Hinzufügen</button>
+        </div>
+      </div>
     </div>`:'';
     const cmp=false;
     const mc=monthCount[p.id]||0;
@@ -912,7 +940,7 @@ const FB='https://rapport-51209-default-rtdb.europe-west1.firebasedatabase.app';
 const TK='rapport-team';
 let team='',es=null,syncState='off',dirty=false,lastRemote='';
 const syncOn=()=>mode!=='db'&&/^https:/.test(location.protocol)&&!!FB;
-const norm=d=>{d=d||{};d.order=Array.isArray(d.order)?d.order.filter(Boolean):Object.values(d.order||{});d.order.forEach(p=>{p.off=Array.isArray(p.off)?p.off:Object.values(p.off||{})});d.absent=d.absent||{date:'',ids:[]};d.absent.ids=Array.isArray(d.absent.ids)?d.absent.ids:Object.values(d.absent.ids||{});d.log=Array.isArray(d.log)?d.log.filter(Boolean):Object.values(d.log||{});if(d.days&&!Array.isArray(d.days))d.days=Object.values(d.days);return d};
+const norm=d=>{d=d||{};d.order=Array.isArray(d.order)?d.order.filter(Boolean):Object.values(d.order||{});d.order.forEach(p=>{p.off=Array.isArray(p.off)?p.off:Object.values(p.off||{});if(p.rules&&!Array.isArray(p.rules))p.rules=Object.values(p.rules)});d.absent=d.absent||{date:'',ids:[]};d.absent.ids=Array.isArray(d.absent.ids)?d.absent.ids:Object.values(d.absent.ids||{});d.log=Array.isArray(d.log)?d.log.filter(Boolean):Object.values(d.log||{});if(d.days&&!Array.isArray(d.days))d.days=Object.values(d.days);return d};
 const turl=()=>FB+'/teams/'+encodeURIComponent(team)+'/state.json';
 async function pushRemote(){if(!team||!syncOn())return;try{const r=await fetch(turl(),{method:'PUT',body:JSON.stringify(S)});if(!r.ok)throw r.status;dirty=false;lastRemote=JSON.stringify(S);setSync('on')}catch(e){dirty=true;setSync('offline')}}
 async function pullRemote(){try{const r=await fetch(turl());if(!r.ok)throw r.status;const d=await r.json();
@@ -1033,6 +1061,8 @@ const closeStat=()=>{$('stat').hidden=true;document.body.style.overflow=''};
 $('m-stat').onclick=openStat;$('statX').onclick=closeStat;
 $('stat').addEventListener('click',e=>{if(e.target.id==='stat')closeStat()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('stat').hidden)closeStat()});
+
+document.addEventListener('change',e=>{const el=e.target;if(!el.dataset||el.dataset.rt==null)return;const i=el.dataset.rt,t=el.value;$('rn'+i).hidden=t!=='mon';$('rw'+i).hidden=t!=='mon';$('rd'+i).hidden=t==='mon';$('rl'+i).hidden=t==='mon';$('rl'+i).textContent=t==='bi'?'erster freier Tag:':'Datum:'});
 $('m-log').onclick=()=>{setMenu(false);$('logbox').scrollIntoView({behavior:'smooth',block:'center'})};
 const listClick=e=>{
   const b=e.target.closest('button');if(!b)return;
@@ -1050,6 +1080,12 @@ const listClick=e=>{
   }
   else if(a==='day'){const d=+b.dataset.d,f=p.off||[];p.off=f.includes(d)?f.filter(x=>x!==d):f.concat(d).sort()}
   else if(a==='clr'){delete p.from;delete p.to}
+  else if(a==='rdel'){p.rules=(p.rules||[]).filter(Boolean);p.rules.splice(+b.dataset.k,1)}
+  else if(a==='radd'){const t=$('rt'+i).value,wd=$('rw'+i).value,dt=$('rd'+i).value,n=$('rn'+i).value;let rr=null;
+    if(t==='date'){if(!dt){toast('Bitte ein Datum wählen');return}rr={t,date:dt}}
+    else if(t==='bi'){if(!dt){toast('Bitte das Datum des ersten freien Tages wählen');return}const [y,m,d]=dt.split('-').map(Number),dd=new Date(y,m-1,d);rr={t,wd:dd.getDay(),start:dt};if(dd.getDay()===0||dd.getDay()===6){toast('Das Datum fällt auf ein Wochenende');return}}
+    else rr={t,wd:+wd,n:+n};
+    p.rules=(p.rules||[]).filter(Boolean).concat(rr);toast(p.name+': '+ruleTxt(rr))}
   else if(a==='up'&&i>0)[o[i-1],o[i]]=[o[i],o[i-1]];
   else if(a==='dn'&&i<o.length-1)[o[i+1],o[i]]=[o[i],o[i+1]];
   else if(a==='rm'){if(b.dataset.sure){o.splice(i,1)}else{b.dataset.sure=1;b.classList.add('sure');b.textContent='Löschen?';return}}
@@ -1058,7 +1094,7 @@ const listClick=e=>{
 };
 $('list').onclick=listClick;$('mlist').onclick=listClick;
 const listChange=e=>{
-  const el=e.target;if(el.tagName!=='INPUT')return;
+  const el=e.target;if(el.tagName!=='INPUT'||!el.dataset.a)return;
   const p=S.order[+el.dataset.i];if(el.dataset.a==='name'&&!el.value.trim()){el.value=p.name;return}p[el.dataset.a]=el.dataset.a==='name'?el.value.trim():el.value;
   if(p.from&&p.to&&p.to<p.from)p.to=p.from;
   save();
