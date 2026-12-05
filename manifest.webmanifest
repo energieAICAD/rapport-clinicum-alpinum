@@ -2,7 +2,6 @@
   "name": "Rapport",
   "short_name": "Rapport",
   "description": "Faire Reihenfolge für den Morgenrapport",
-  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#1b1916",
