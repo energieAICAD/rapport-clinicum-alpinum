@@ -403,6 +403,11 @@ body,.top,.page,li,.sbox,.menu{transition:background-color .3s,color .3s}
 .clock.live .cmsg{color:var(--blue);font-weight:600}
 .boot .clock{animation:rise .5s .2s cubic-bezier(.2,.8,.2,1) both}
 @media(max-width:400px){.ctime{font-size:34px}.cbar{width:90px}}
+
+.ce.plan{opacity:.6;font-weight:500}
+.ce.plan .av{box-shadow:none;outline:1.5px dashed currentColor;outline-offset:1px}
+.clegend{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 2px 0;font-size:13px;color:var(--mute)}
+.clegend .ce{display:inline-flex}
 </style>
 </head>
 <body>
@@ -465,7 +470,7 @@ body,.top,.page,li,.sbox,.menu{transition:background-color .3s,color .3s}
 <div class="sheet" id="ics" hidden role="dialog" aria-modal="true" aria-labelledby="icsT">
   <div class="sbox sbox-s">
     <div class="shead"><h2 id="icsT">In Kalender übernehmen</h2><button class="cnav cx" id="icsX" aria-label="Schliessen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <p class="rdsd">Lädt die geplanten Rapport-Tage der nächsten 8 Wochen als Kalenderdatei. Auf dem iPhone öffnen und «Alle hinzufügen» wählen, am PC mit Outlook öffnen. Spätere Änderungen kommen nicht automatisch nach, dann einfach neu laden.</p>
+    <p class="rdsd">Lädt die geplanten Rapport-Tage des nächsten Monats als Kalenderdatei. Auf dem iPhone öffnen und «Alle hinzufügen» wählen, am PC mit Outlook öffnen. Spätere Änderungen kommen nicht automatisch nach, dann einfach neu laden.</p>
     <div class="brow"><label for="icsTime" style="color:var(--mute);font-size:14px;align-self:center">Rapport um</label><input type="time" id="icsTime" value="08:00" style="width:auto"><select id="icsDur" style="width:auto"><option value="20" selected>20 Min.</option><option value="30">30 Min.</option><option value="45">45 Min.</option></select></div>
     <div class="icsl" id="icsList"></div>
   </div>
@@ -543,6 +548,7 @@ body,.top,.page,li,.sbox,.menu{transition:background-color .3s,color .3s}
       <button class="cnav cx" id="calX" aria-label="Schliessen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
     <div class="cgrid" id="cgrid"></div>
+    <p class="clegend"><span class="ce"><span class="av s" style="background:#7d8f68">A</span></span> vorgestellt <span class="ce plan"><span class="av s" style="background:#7d8f68">A</span></span> geplant (einen Monat im Voraus)</p>
     <h3 class="csub">Im Monat vorgestellt</h3>
     <div class="ccount" id="ccount"></div>
     <button class="rdsok" id="calPdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11M7.5 9.5L12 14l4.5-4.5"/><path d="M4 15v3a2 2 0 002 2h12a2 2 0 002-2v-3"/></svg>Als PDF speichern</button>
@@ -732,12 +738,13 @@ function renderCal(){
   $('calT').textContent=MONTHS[m]+' '+y;
   const first=new Date(y,m,1),days=new Date(y,m+1,0).getDate(),lead=(first.getDay()+6)%7,t=today();
   const byDay={};(S.log||[]).forEach(l=>{if(l.d&&l.d.startsWith(y+'-'+String(m+1).padStart(2,'0')))(byDay[l.d]=byDay[l.d]||[]).push(l)});
+  const lim1=new Date();lim1.setHours(0,0,0,0);lim1.setMonth(lim1.getMonth()+1);const plan={};forecast(31).forEach(f=>{if(f.p&&f.d<=lim1&&!(f.isT&&(S.log||[]).some(l=>l.d===today())))plan[iso(f.d)]=f.p});
   let h=['Mo','Di','Mi','Do','Fr','Sa','So'].map((d,i)=>`<div class="ch${i>4?' we':''}">${d}</div>`).join('');
   for(let i=0;i<lead;i++)h+='<div class="cd e"></div>';
   for(let d=1;d<=days;d++){
     const ds=iso(new Date(y,m,d)),wd=new Date(y,m,d).getDay(),L=byDay[ds]||[];
     const hn=holName(new Date(y,m,d)),off=!rapDays().includes(wd)||!!hn;
-    h+=`<div class="cd${off?' we':''}${ds===t?' now':''}${L.length?' has':''}"${hn?` title="${esc(hn)}"`:''}><span class="cn">${d}</span>${hn?`<span class="chol">${esc(hn)}</span>`:''}${L.map(l=>`<span class="ce">${av({id:l.id,name:l.name},1)}<span>${esc(l.name)}</span></span>`).join('')}</div>`;
+    h+=`<div class="cd${off?' we':''}${ds===t?' now':''}${L.length?' has':''}"${hn?` title="${esc(hn)}"`:''}><span class="cn">${d}</span>${hn?`<span class="chol">${esc(hn)}</span>`:''}${!L.length&&plan[ds]?`<span class="ce plan" title="geplant">${av(plan[ds],1)}<span>${esc(plan[ds].name)}</span></span>`:''}${L.map(l=>`<span class="ce">${av({id:l.id,name:l.name},1)}<span>${esc(l.name)}</span></span>`).join('')}</div>`;
   }
   $('cgrid').innerHTML=h;
   const cnt={};Object.values(byDay).flat().forEach(l=>{cnt[l.id]=cnt[l.id]||{n:0,name:l.name,id:l.id};cnt[l.id].n++});
@@ -894,14 +901,14 @@ const pad=n=>String(n).padStart(2,'0');
 const icsEsc=t=>String(t).replace(/[\;,]/g,m=>'\\'+m).replace(/\n/g,'\\n');
 function buildIcs(pid){
   const [hh,mm]=($('icsTime').value||'08:00').split(':').map(Number),dur=+$('icsDur').value||20,F=forecast(40).filter(f=>f.p&&(!pid||f.p.id===pid));
-  const stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+Z$/,'Z'),lim=new Date();lim.setDate(lim.getDate()+56);
+  const stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+Z$/,'Z'),lim=new Date();lim.setHours(23,59,0,0);lim.setMonth(lim.getMonth()+1);
   const ev=F.filter(f=>f.d<=lim).map(f=>{const a=new Date(f.d);a.setHours(hh,mm,0,0);const b=new Date(a.getTime()+dur*60000);const L=x=>x.getFullYear()+pad(x.getMonth()+1)+pad(x.getDate())+'T'+pad(x.getHours())+pad(x.getMinutes())+'00';
     return ['BEGIN:VEVENT','UID:rapport-'+iso(f.d)+'-'+f.p.id+'@clinicum-rapport','DTSTAMP:'+stamp,'DTSTART;TZID=Europe/Zurich:'+L(a),'DTEND;TZID=Europe/Zurich:'+L(b),'SUMMARY:'+icsEsc(pid?'Rapport: ich stelle vor':'Rapport: '+f.p.name+' stellt vor'),'DESCRIPTION:'+icsEsc('Geplant laut Rapport-App, Stand '+new Date().toLocaleDateString('de-CH')+'. Bei Abwesenheiten kann sich die Reihenfolge verschieben.'),'END:VEVENT'].join('\r\n')});
   return {n:ev.length,txt:['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Rapport//DE','CALSCALE:GREGORIAN','METHOD:PUBLISH','BEGIN:VTIMEZONE','TZID:Europe/Zurich','BEGIN:STANDARD','DTSTART:19701025T030000','RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU','TZOFFSETFROM:+0200','TZOFFSETTO:+0100','END:STANDARD','BEGIN:DAYLIGHT','DTSTART:19700329T020000','RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU','TZOFFSETFROM:+0100','TZOFFSETTO:+0200','END:DAYLIGHT','END:VTIMEZONE',...ev,'END:VCALENDAR'].join('\r\n')+'\r\n'};
 }
 function renderIcs(){const F=forecast(40);
   $('icsList').innerHTML=S.order.map(p=>{const n=F.filter(f=>f.p&&f.p.id===p.id).length;return `<button class="icsb" data-id="${esc(p.id)}">${av(p,1)}<span>${esc(p.name)}</span><small>Termine laden</small></button>`}).join('')+`<button class="icsb all" data-id=""><span class="av s" style="background:var(--blue)">✓</span><span>Ganzes Team</span><small>alle Termine</small></button>`}
-$('icsList').addEventListener('click',async e=>{const b=e.target.closest('.icsb');if(!b)return;const id=b.dataset.id,p=S.order.find(x=>x.id===id),{n,txt}=buildIcs(id);if(!n){toast('Keine geplanten Termine in den nächsten 8 Wochen');return}
+$('icsList').addEventListener('click',async e=>{const b=e.target.closest('.icsb');if(!b)return;const id=b.dataset.id,p=S.order.find(x=>x.id===id),{n,txt}=buildIcs(id);if(!n){toast('Keine geplanten Termine im nächsten Monat');return}
   if(await saveFile('Rapport '+(p?p.name:'Team')+'.ics',new Blob([txt],{type:'text/calendar'}),'text/calendar'))toast(n+' Termine gespeichert')});
 const openIcs=()=>{setMenu(false);renderIcs();$('ics').hidden=false;document.body.style.overflow='hidden';$('icsX').focus()};
 const closeIcs=()=>{$('ics').hidden=true;document.body.style.overflow=''};
