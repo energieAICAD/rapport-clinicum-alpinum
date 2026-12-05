@@ -518,7 +518,7 @@ body,.top,.page,li,.sbox,.menu{transition:background-color .3s,color .3s}
 <div class="sheet" id="mgr" hidden role="dialog" aria-modal="true" aria-labelledby="mgrT">
   <div class="sbox sbox-m">
     <div class="shead"><h2 id="mgrT">Mitarbeitende</h2><button class="cnav cx" id="mgrX" aria-label="Schliessen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <p class="rdsd">Namen, freie Wochentage und Ferien pflegen. Mit den Pfeilen änderst du die Reihenfolge.</p>
+    <p class="rdsd">Namen, freie Wochentage und Ferien pflegen. Mit den Pfeilen legst du fest, wer bei Gleichstand Vorrang hat.</p>
     <ol id="mlist" class="editing"></ol>
     <h3 class="csub">Neue Person</h3>
     <form class="add" id="addf">
@@ -627,17 +627,41 @@ function whyOn(p,d,isToday){
   if(p.from&&p.to&&t>=p.from&&t<=p.to)return 'Ferien';
   return '';
 }
-function forecast(N=5){
-  const out=[],now=new Date();let order=S.order.slice();
-  const d=new Date(now.getFullYear(),now.getMonth(),now.getDate());
-  for(let k=0;k<N*7+21&&out.length<N;k++){
-    const isT=k===0,act=isActive(d,isT);
-    if(act){const p=order.find(q=>!whyOn(q,d,isT));out.push({d:new Date(d),p,isT});if(p)order=order.filter(q=>q!==p).concat(p)}
-    d.setDate(d.getDate()+1);
+// ---- Wochenplanung: jede Person einmal pro Woche, Wochentag wechselt
+const loggedToday=()=>(S.log||[]).some(l=>l.d===today());
+const monday=d=>{const m=new Date(d);m.setHours(0,0,0,0);m.setDate(m.getDate()-((m.getDay()+6)%7));return m};
+let PLANC={k:'',v:null};
+function buildPlan(N){
+  const key=JSON.stringify([S.order,S.log&&S.log.length,S.log&&S.log[S.log.length-1],S.absent,S.days,S.skipHol,S.pins,S.extra,today(),N]);
+  if(PLANC.k===key)return PLANC.v;
+  const T=new Date();T.setHours(0,0,0,0);const tIso=iso(T),lt=loggedToday();
+  const lastD={},lastW={},prevW={},cnt={};
+  (S.log||[]).slice().sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0).forEach(l=>{const [y,m,d]=l.d.split('-').map(Number),wd=new Date(y,m-1,d).getDay();prevW[l.id]=lastW[l.id];lastW[l.id]=wd;lastD[l.id]=l.d;cnt[l.id]=(cnt[l.id]||0)+1});
+  const pins=S.pins||{},out=[];let wk=monday(T);
+  for(let w=0;w<Math.ceil(N/3)+8&&out.length<N;w++){
+    const days=[];for(let i=0;i<7;i++){const d=new Date(wk);d.setDate(d.getDate()+i);const di=iso(d);if(di<tIso)continue;if(di===tIso&&lt)continue;if(isActive(d,di===tIso))days.push(d)}
+    const doneW=new Set(w===0?(S.log||[]).filter(l=>monday(new Date(l.d.replace(/-/g,'/'))).getTime()===wk.getTime()).map(l=>l.id):[]);
+    const ppl=S.order.filter(p=>!doneW.has(p.id));
+    const ab=new Set(w===0&&S.absent&&S.absent.date===tIso?S.absent.ids:[]),rankOf={};ppl.slice().sort((a,b)=>{const xa=ab.has(a.id)?0:1,xb=ab.has(b.id)?0:1;if(xa!==xb)return xa-xb;const la=lastD[a.id]||'',lb=lastD[b.id]||'';return la<lb?-1:la>lb?1:S.order.indexOf(a)-S.order.indexOf(b)}).forEach((p,k)=>rankOf[p.id]=k);
+    const P=ppl.length,D=days.length,av=days.map(d=>ppl.map(p=>!whyOn(p,d,iso(d)===tIso)));
+    const cost=(pi,di)=>{const p=ppl[pi],wd=days[di].getDay(),pin=pins[iso(days[di])];return (pin&&pin!==p.id?500:0)+(pin===p.id?-500:0)+(lastW[p.id]===wd?100:0)+(prevW[p.id]===wd?30:0)+(P-rankOf[p.id])*di*3};
+    const memo=new Map(),best=(di,mask)=>{if(di===D){let c=0;for(let k=0;k<P;k++)if(!(mask>>k&1))c+=1000+(P-rankOf[ppl[k].id])*10;return [c,[]]}
+      const key=di*65536+mask;if(memo.has(key))return memo.get(key);
+      let b=best(di+1,mask),res=[b[0]+(pins[iso(days[di])]?0:0),[-1,...b[1]]];
+      for(let k=0;k<P;k++)if(!(mask>>k&1)&&av[di][k]){const r2=best(di+1,mask|1<<k),c=r2[0]+cost(k,di);if(c<res[0])res=[c,[k,...r2[1]]]}
+      memo.set(key,res);return res};
+    const asg=P<=16?best(0,0)[1]:days.map(()=>-1);
+    days.forEach((d,di)=>{let p=asg[di]>=0?ppl[asg[di]]:null,extra=false;
+      if(!p){const c=S.order.filter(q=>!whyOn(q,d,iso(d)===tIso)).sort((a,b)=>{const la=lastD[a.id]||'',lb=lastD[b.id]||'';return la<lb?-1:la>lb?1:0})[0];if(c){p=c;extra=true}}
+      if(p){prevW[p.id]=lastW[p.id];lastW[p.id]=d.getDay();lastD[p.id]=iso(d)}
+      out.push({d,p,isT:iso(d)===tIso,extra})});
+    wk.setDate(wk.getDate()+7);
   }
-  return out;
+  PLANC={k:key,v:out.slice(0,N)};return PLANC.v;
 }
-const current=()=>isRapDay()?S.order.find(p=>!why(p)):null;
+function forecast(N=5){return buildPlan(N)}
+const current=()=>{if(!isRapDay()||loggedToday())return null;const f=forecast(1)[0];return f&&f.isT?f.p:null};
+const viewOrder=()=>{const F=forecast(25),pos={};F.forEach((f,k)=>{if(f.p&&pos[f.p.id]==null)pos[f.p.id]=k});return S.order.slice().sort((a,b)=>(pos[a.id]??999)-(pos[b.id]??999))};
 
 function render(){
   if(calM&&!$('cal').hidden)renderCal();
@@ -645,14 +669,15 @@ function render(){
   const hr=new Date().getHours(),greet=hr<11?'Guten Morgen':hr<17?'Guten Tag':'Guten Abend';
   const rd=isRapDay(),wdn=DAYNAME[new Date().getDay()];
   $('lbl').textContent=greet+' · '+new Date().toLocaleDateString('de-CH',{weekday:'long',day:'numeric',month:'long'});
-  $('dact').hidden=!rd;
+  $('dact').hidden=!rd;$('done').hidden=false;
   $('extra').hidden=true;
   $('extra').lastElementChild.textContent=S.extra===today()?'Ausnahme aufheben':'Heute ausnahmsweise Rapport';
   $('rdbtn').innerHTML=ALL.map(([d,l])=>`<button type="button" class="${rapDays().includes(d)?'rd':''}" data-d="${d}" aria-pressed="${rapDays().includes(d)}">${l}</button>`).join('');
   if(!rd&&S.order.length){const hn=holName(new Date());$('who').textContent=hn?'Feiertag':'Kein Rapport';const f=forecast()[0];$('role').textContent=(hn?hn+' · ':'')+(f&&f.p?'Nächster Rapport: '+f.p.name+', '+f.d.toLocaleDateString('de-CH',{weekday:'long'}):'')}
   else if(!S.order.length){$('who').textContent='Noch leer';$('role').textContent='Namen in der Liste erfassen'}
+  else if(!cur&&loggedToday()){const L=S.log.filter(l=>l.d===today()).pop(),f=forecast(1)[0];$('who').textContent=L.name;$('role').textContent='hat heute vorgestellt ✓'+(f&&f.p?' · nächster Rapport: '+f.p.name:'')}
   else if(!cur){$('who').textContent='Niemand da';$('role').textContent='Alle fehlen heute'}
-  else{$('who').textContent=cur.name;const nx=S.order.filter(p=>p!==cur&&!why(p))[0];$('role').textContent='stellt heute vor'+(nx?' · danach '+nx.name:'')}
+  else{$('who').textContent=cur.name;const nx=forecast(2)[1];$('role').textContent='stellt heute vor'+(nx&&nx.p?' · danach '+nx.p.name:'')}
   $('done').disabled=!cur;$('undo').disabled=!prev;
   $('empty').hidden=!!S.order.length;
   $('edit').hidden=true;
@@ -661,7 +686,7 @@ function render(){
   $('week').innerHTML=S.order.length?strip.map(x=>x.hol?`<div class="wd hol" title="${esc(x.hol)}"><b>${x.d.toLocaleDateString('de-CH',{weekday:'short'}).replace('.','')} ${x.d.getDate()}.</b><span class="hic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8-4.3-4.1 5.9-.9z"/></svg></span><span>${esc(x.hol)}</span></div>`:[FC[x.k]].map(f=>{const k=x.k;return `<button type="button" class="wd${f.isT&&rd?' now':''}${f.p?'':' none'}${swapSel===k?' sel':''}" data-k="${k}" ${f.p?'':'disabled'} aria-label="${esc(f.p?f.p.name:'niemand')}, ${f.d.toLocaleDateString('de-CH',{weekday:'long'})}: zum Tauschen antippen"><b>${f.d.toLocaleDateString('de-CH',{weekday:'short'}).replace('.','')} ${f.d.getDate()}.</b>${f.p?av(f.p,1):'<span class="av s" style="background:#b8ab9a">–</span>'}<span>${esc(f.p?f.p.name:'niemand')}</span></button>`})[0]).join(''):'';
   const before={};document.querySelectorAll('#list li[data-id]').forEach(li=>before[li.dataset.id]=li.getBoundingClientRect().top);
   const ym=today().slice(0,7),monthCount={};(S.log||[]).forEach(l=>{if(l.d&&l.d.startsWith(ym))monthCount[l.id]=(monthCount[l.id]||0)+1});
-  const build=(editing)=>S.order.map((p,i)=>{
+  const build=(editing)=>(editing?S.order:viewOrder()).map((p)=>{const i=S.order.indexOf(p);
     const w=why(p),c=cur&&cur.id===p.id,manual=w==='heute weg';
     const offTxt=(p.off||[]).length?'frei am '+(p.off).map(d=>DAYNAME[d]).join(', '):'';
     const vacTxt=p.from&&p.to&&p.to>=today()?'Ferien '+fmt(p.from)+' bis '+fmt(p.to):'';
@@ -708,6 +733,7 @@ $('done').onclick=()=>{
   prev=clone(S);
   S.order=S.order.filter(p=>p.id!==cur.id).concat(cur);
   S.log=(S.log||[]).concat({d:today(),id:cur.id,name:cur.name}).slice(-2000);
+  if(S.pins){for(const k in S.pins)if(k<=today())delete S.pins[k]}
   save(true);
   },still?900:1450);
 };
@@ -770,11 +796,10 @@ $('week').addEventListener('click',e=>{
   if(swapSel===k){swapSel=-1;render();return}
   const a=F[swapSel],c=F[k];swapSel=-1;
   if(!a.p||!c.p||a.p.id===c.p.id){render();toast('Gleiche Person, nichts zu tauschen');return}
-  const old=clone(S.order),ia=S.order.findIndex(x=>x.id===a.p.id),ic=S.order.findIndex(x=>x.id===c.p.id);
-  [S.order[ia],S.order[ic]]=[S.order[ic],S.order[ia]];
+  const old=clone(S.pins||{}),bk=clone(S);S.pins=S.pins||{};S.pins[iso(a.d)]=c.p.id;S.pins[iso(c.d)]=a.p.id;
   const G=forecast(),ka=F.indexOf(a),kc=F.indexOf(c);
-  if(G[ka]&&G[kc]&&G[ka].p&&G[kc].p&&G[ka].p.id===c.p.id&&G[kc].p.id===a.p.id){prev={...clone(S),order:old};save(true);toast(a.p.name+' und '+c.p.name+' getauscht')}
-  else{S.order=old;render();const wd=x=>x.d.toLocaleDateString('de-CH',{weekday:'long'});toast('Tausch geht nicht: '+(whyOn(c.p,a.d,false)?c.p.name+' fehlt am '+wd(a):a.p.name+' fehlt am '+wd(c)))}
+  if(G[ka]&&G[kc]&&G[ka].p&&G[kc].p&&G[ka].p.id===c.p.id&&G[kc].p.id===a.p.id){prev=bk;save(true);toast(a.p.name+' und '+c.p.name+' getauscht')}
+  else{S.pins=old;render();const wd=x=>x.d.toLocaleDateString('de-CH',{weekday:'long'});toast('Tausch geht nicht: '+(whyOn(c.p,a.d,false)?c.p.name+' fehlt am '+wd(a):a.p.name+' fehlt am '+wd(c)))}
 });
 // ---- Frühere Stände
 const SK=LS+'-snaps';
