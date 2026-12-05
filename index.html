@@ -352,6 +352,26 @@ body,.top,.page,li,.sbox,.menu{transition:background-color .3s,color .3s}
 .syncdot.on{background:#7fae5c;opacity:1;box-shadow:0 0 0 3px color-mix(in srgb,#7fae5c 25%,transparent)}
 .syncdot.offline{background:var(--off);opacity:1}
 #tLink{font-size:14px}
+
+.holrow{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:16px;padding:14px 4px 0;border-top:1px solid var(--line)}
+.holrow b{display:block;font:500 16px Jost,sans-serif}
+.holrow span{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+.tgl{width:52px;height:30px;min-height:0;padding:0;border-radius:99px;border:0;background:var(--line);position:relative;flex:none;box-shadow:none}
+.tgl i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 1px 3px rgb(0 0 0/.3)}
+.tgl.on{background:var(--blue)}
+.tgl.on i{left:25px}
+.tgl:hover{transform:none}
+.chol{font-size:10px;line-height:1.15;color:var(--off);font-weight:600;overflow:hidden;text-overflow:ellipsis}
+.icsl{display:grid;gap:8px;margin-top:14px}
+.icsb{display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;gap:12px;text-align:left;width:100%}
+.icsb small{color:var(--mute);font-weight:500;font-size:13px}
+.icsb.all{border-color:var(--blue)}
+@media(max-width:560px){.chol{display:none}}
+
+.page .wd.hol{background:rgb(168 73 47/.38);cursor:default}
+.page .wd.hol span:last-child{font-size:11px;line-height:1.15;white-space:normal;text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.hic{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:rgb(255 255 255/.18);box-shadow:0 0 0 1.5px rgb(255 255 255/.6)}
+.hic svg{width:16px;height:16px}
 </style>
 </head>
 <body>
@@ -364,6 +384,7 @@ body,.top,.page,li,.sbox,.menu{transition:background-color .3s,color .3s}
     <button id="extra"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4M12 12.5v5M9.5 15h5"/></svg><span>Heute ausnahmsweise Rapport</span></button>
     <hr>
     <button id="m-cal"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><circle cx="8.5" cy="14" r="1"/><circle cx="12" cy="14" r="1"/><circle cx="15.5" cy="14" r="1"/></svg><span>Monatsübersicht</span></button>
+    <button id="m-ics"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4M12 12.5v5M9.5 15l2.5 2.5 2.5-2.5"/></svg><span>In Kalender übernehmen</span></button>
     <button id="m-bak"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11M7.5 9.5L12 14l4.5-4.5"/><path d="M4 15v3a2 2 0 002 2h12a2 2 0 002-2v-3"/></svg><span>Sicherung</span></button>
     <button id="m-team" hidden><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 0113.7-5.6M20 12a8 8 0 01-13.7 5.6"/><path d="M18 3v4h-4M6 21v-4h4"/></svg><span>Team-Verbindung</span></button>
     <button id="m-log"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span>Zuletzt vorgestellt</span></button>
@@ -399,6 +420,14 @@ body,.top,.page,li,.sbox,.menu{transition:background-color .3s,color .3s}
   </div>
 </div>
 
+<div class="sheet" id="ics" hidden role="dialog" aria-modal="true" aria-labelledby="icsT">
+  <div class="sbox sbox-s">
+    <div class="shead"><h2 id="icsT">In Kalender übernehmen</h2><button class="cnav cx" id="icsX" aria-label="Schliessen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <p class="rdsd">Lädt die geplanten Rapport-Tage der nächsten 8 Wochen als Kalenderdatei. Auf dem iPhone öffnen und «Alle hinzufügen» wählen, am PC mit Outlook öffnen. Spätere Änderungen kommen nicht automatisch nach, dann einfach neu laden.</p>
+    <div class="brow"><label for="icsTime" style="color:var(--mute);font-size:14px;align-self:center">Rapport um</label><input type="time" id="icsTime" value="08:00" style="width:auto"><select id="icsDur" style="width:auto"><option value="30">30 Min.</option><option value="45">45 Min.</option><option value="60">60 Min.</option></select></div>
+    <div class="icsl" id="icsList"></div>
+  </div>
+</div>
 <div class="sheet" id="tsh" hidden role="dialog" aria-modal="true" aria-labelledby="tshT">
   <div class="sbox sbox-s">
     <div class="shead"><h2 id="tshT">Team-Verbindung</h2><button class="cnav cx" id="tshX" aria-label="Schliessen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -456,6 +485,7 @@ body,.top,.page,li,.sbox,.menu{transition:background-color .3s,color .3s}
     <div class="shead"><h2 id="rdsT">Rapport-Tage</h2><button class="cnav cx" id="rdsX" aria-label="Schliessen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <p class="rdsd">An welchen Wochentagen findet der Rapport statt? Nur an eingeschalteten Tagen läuft der Turnus weiter.</p>
     <div class="days rdsgrid" id="rdbtn"></div>
+    <div class="holrow"><div><b>Feiertage in Liechtenstein überspringen</b><span id="holNext"></span></div><button type="button" class="tgl" id="holT" role="switch" aria-checked="true" aria-label="Feiertage überspringen"><i></i></button></div>
     <button class="rdsok" id="rdsOk">Fertig</button>
   </div>
 </div>
@@ -512,7 +542,15 @@ const fmt=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).to
 const DAYS=[[1,'Mo'],[2,'Di'],[3,'Mi'],[4,'Do'],[5,'Fr']];
 const ALL=[[1,'Mo'],[2,'Di'],[3,'Mi'],[4,'Do'],[5,'Fr'],[6,'Sa'],[0,'So']];
 const rapDays=()=>Array.isArray(S.days)?S.days:[1,2,3,4,5];
-const isRapDay=()=>rapDays().includes(new Date().getDay())||S.extra===today();
+function easter(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;return new Date(y,mo-1,da)}
+const HOLC={};
+function holidays(y){if(HOLC[y])return HOLC[y];const H={},add=(d,n)=>{H[iso(d)]=n},fx=(m,d,n)=>add(new Date(y,m-1,d),n),E=easter(y),rel=(o,n)=>{const d=new Date(E);d.setDate(d.getDate()+o);add(d,n)};
+  fx(1,1,'Neujahr');fx(1,6,'Heilige Drei Könige');fx(2,2,'Mariä Lichtmess');fx(3,19,'St. Josef');fx(5,1,'Tag der Arbeit');fx(8,15,'Staatsfeiertag');fx(9,8,'Mariä Geburt');fx(11,1,'Allerheiligen');fx(12,8,'Mariä Empfängnis');fx(12,25,'Weihnachten');fx(12,26,'Stephanstag');
+  rel(-2,'Karfreitag');rel(1,'Ostermontag');rel(39,'Auffahrt');rel(50,'Pfingstmontag');rel(60,'Fronleichnam');return HOLC[y]=H}
+const holOn=()=>S.skipHol!==false;
+const holName=d=>holOn()?holidays(d.getFullYear())[iso(d)]||'':'';
+const isActive=(d,isT)=>(rapDays().includes(d.getDay())&&!holName(d))||(isT&&S.extra===today());
+const isRapDay=()=>isActive(new Date(),true);
 const MONTHS=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
 const DAYNAME=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
 const LOCAL_SEED=[['Sabine',[5]],['Theresa',[1]],['Sandra',[3]],['Adina',[2]],['Noelia',[1,4]]];
@@ -538,11 +576,11 @@ function whyOn(p,d,isToday){
   if(p.from&&p.to&&t>=p.from&&t<=p.to)return 'Ferien';
   return '';
 }
-function forecast(){
+function forecast(N=5){
   const out=[],now=new Date();let order=S.order.slice();
   const d=new Date(now.getFullYear(),now.getMonth(),now.getDate());
-  for(let k=0;k<21&&out.length<5;k++){
-    const isT=k===0,act=rapDays().includes(d.getDay())||(isT&&S.extra===today());
+  for(let k=0;k<N*7+21&&out.length<N;k++){
+    const isT=k===0,act=isActive(d,isT);
     if(act){const p=order.find(q=>!whyOn(q,d,isT));out.push({d:new Date(d),p,isT});if(p)order=order.filter(q=>q!==p).concat(p)}
     d.setDate(d.getDate()+1);
   }
@@ -560,14 +598,15 @@ function render(){
   $('extra').hidden=true;
   $('extra').lastElementChild.textContent=S.extra===today()?'Ausnahme aufheben':'Heute ausnahmsweise Rapport';
   $('rdbtn').innerHTML=ALL.map(([d,l])=>`<button type="button" class="${rapDays().includes(d)?'rd':''}" data-d="${d}" aria-pressed="${rapDays().includes(d)}">${l}</button>`).join('');
-  if(!rd&&S.order.length){$('who').textContent='Kein Rapport';const f=forecast()[0];$('role').textContent=f&&f.p?'Nächster Rapport: '+f.p.name+', '+f.d.toLocaleDateString('de-CH',{weekday:'long'}):''}
+  if(!rd&&S.order.length){const hn=holName(new Date());$('who').textContent=hn?'Feiertag':'Kein Rapport';const f=forecast()[0];$('role').textContent=(hn?hn+' · ':'')+(f&&f.p?'Nächster Rapport: '+f.p.name+', '+f.d.toLocaleDateString('de-CH',{weekday:'long'}):'')}
   else if(!S.order.length){$('who').textContent='Noch leer';$('role').textContent='Namen in der Liste erfassen'}
   else if(!cur){$('who').textContent='Niemand da';$('role').textContent='Alle fehlen heute'}
   else{$('who').textContent=cur.name;const nx=S.order.filter(p=>p!==cur&&!why(p))[0];$('role').textContent='stellt heute vor'+(nx?' · danach '+nx.name:'')}
   $('done').disabled=!cur;$('undo').disabled=!prev;
   $('empty').hidden=!!S.order.length;
   $('edit').hidden=true;
-  $('week').innerHTML=S.order.length?forecast().map((f,k)=>`<button type="button" class="wd${f.isT&&rd?' now':''}${f.p?'':' none'}${swapSel===k?' sel':''}" data-k="${k}" ${f.p?'':'disabled'} aria-label="${esc(f.p?f.p.name:'niemand')}, ${f.d.toLocaleDateString('de-CH',{weekday:'long'})}: zum Tauschen antippen"><b>${f.d.toLocaleDateString('de-CH',{weekday:'short'}).replace('.','')} ${f.d.getDate()}.</b>${f.p?av(f.p,1):'<span class="av s" style="background:#b8ab9a">–</span>'}<span>${esc(f.p?f.p.name:'niemand')}</span></button>`).join(''):'';
+  const FC=forecast(),strip=[];{const fi=new Map(FC.map((f,k)=>[iso(f.d),k])),d=new Date();d.setHours(0,0,0,0);for(let i=0;i<30&&strip.length<5;i++){const ds=iso(d),hn=rapDays().includes(d.getDay())?holName(d):'';if(hn)strip.push({hol:hn,d:new Date(d)});else if(fi.has(ds))strip.push({k:fi.get(ds)});d.setDate(d.getDate()+1)}}
+  $('week').innerHTML=S.order.length?strip.map(x=>x.hol?`<div class="wd hol" title="${esc(x.hol)}"><b>${x.d.toLocaleDateString('de-CH',{weekday:'short'}).replace('.','')} ${x.d.getDate()}.</b><span class="hic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8-4.3-4.1 5.9-.9z"/></svg></span><span>${esc(x.hol)}</span></div>`:[FC[x.k]].map(f=>{const k=x.k;return `<button type="button" class="wd${f.isT&&rd?' now':''}${f.p?'':' none'}${swapSel===k?' sel':''}" data-k="${k}" ${f.p?'':'disabled'} aria-label="${esc(f.p?f.p.name:'niemand')}, ${f.d.toLocaleDateString('de-CH',{weekday:'long'})}: zum Tauschen antippen"><b>${f.d.toLocaleDateString('de-CH',{weekday:'short'}).replace('.','')} ${f.d.getDate()}.</b>${f.p?av(f.p,1):'<span class="av s" style="background:#b8ab9a">–</span>'}<span>${esc(f.p?f.p.name:'niemand')}</span></button>`})[0]).join(''):'';
   const before={};document.querySelectorAll('#list li[data-id]').forEach(li=>before[li.dataset.id]=li.getBoundingClientRect().top);
   const ym=today().slice(0,7),monthCount={};(S.log||[]).forEach(l=>{if(l.d&&l.d.startsWith(ym))monthCount[l.id]=(monthCount[l.id]||0)+1});
   const build=(editing)=>S.order.map((p,i)=>{
@@ -651,8 +690,8 @@ function renderCal(){
   for(let i=0;i<lead;i++)h+='<div class="cd e"></div>';
   for(let d=1;d<=days;d++){
     const ds=iso(new Date(y,m,d)),wd=new Date(y,m,d).getDay(),L=byDay[ds]||[];
-    const off=!rapDays().includes(wd);
-    h+=`<div class="cd${off?' we':''}${ds===t?' now':''}${L.length?' has':''}"><span class="cn">${d}</span>${L.map(l=>`<span class="ce">${av({id:l.id,name:l.name},1)}<span>${esc(l.name)}</span></span>`).join('')}</div>`;
+    const hn=holName(new Date(y,m,d)),off=!rapDays().includes(wd)||!!hn;
+    h+=`<div class="cd${off?' we':''}${ds===t?' now':''}${L.length?' has':''}"${hn?` title="${esc(hn)}"`:''}><span class="cn">${d}</span>${hn?`<span class="chol">${esc(hn)}</span>`:''}${L.map(l=>`<span class="ce">${av({id:l.id,name:l.name},1)}<span>${esc(l.name)}</span></span>`).join('')}</div>`;
   }
   $('cgrid').innerHTML=h;
   const cnt={};Object.values(byDay).flat().forEach(l=>{cnt[l.id]=cnt[l.id]||{n:0,name:l.name,id:l.id};cnt[l.id].n++});
@@ -738,10 +777,10 @@ $('calPdf').onclick=async()=>{
   const byDay={};(S.log||[]).forEach(l=>{if(l.d&&l.d.startsWith(y0+'-'+String(m+1).padStart(2,'0')))(byDay[l.d]=byDay[l.d]||[]).push(l)});
   const gx=M,gy=30,cw=(W-2*M)/7,first=new Date(y0,m,1),lead=(first.getDay()+6)%7,days=new Date(y0,m+1,0).getDate(),rows=Math.ceil((lead+days)/7),ch=Math.min(20,104/rows);
   ['Mo','Di','Mi','Do','Fr','Sa','So'].forEach((d,i)=>{pdf.setFontSize(9);pdf.setTextColor(...mute);pdf.text(d,gx+i*cw+cw/2,gy-2,{align:'center'})});
-  for(let d=1;d<=days;d++){const k=lead+d-1,cx=gx+(k%7)*cw,cy=gy+Math.floor(k/7)*ch,ds=iso(new Date(y0,m,d)),L=byDay[ds]||[],off=!rapDays().includes(new Date(y0,m,d).getDay());
+  for(let d=1;d<=days;d++){const k=lead+d-1,cx=gx+(k%7)*cw,cy=gy+Math.floor(k/7)*ch,ds=iso(new Date(y0,m,d)),L=byDay[ds]||[],hn=holName(new Date(y0,m,d)),off=!rapDays().includes(new Date(y0,m,d).getDay())||!!hn;
     if(L.length)pdf.setFillColor(234,217,188);else if(off)pdf.setFillColor(255,255,255);else pdf.setFillColor(239,231,220);
     pdf.setDrawColor(228,219,208);pdf.roundedRect(cx+.8,cy+.8,cw-1.6,ch-1.6,2,2,'FD');
-    pdf.setFontSize(8.5);pdf.setTextColor(...(off?[170,160,150]:mute));pdf.text(String(d),cx+3,cy+5);
+    pdf.setFontSize(8.5);pdf.setTextColor(...(off?[170,160,150]:mute));pdf.text(String(d),cx+3,cy+5);if(hn){pdf.setFontSize(7);pdf.setTextColor(168,73,47);pdf.text(hn.slice(0,22),cx+7,cy+5)}
     L.forEach((l,j)=>{const c=hex(colorOf({id:l.id}));pdf.setFillColor(...c);pdf.circle(cx+4.6,cy+10.4+j*5,1.8,'F');pdf.setFontSize(9);pdf.setFont('helvetica','bold');pdf.setTextColor(...ink);pdf.text(String(l.name).slice(0,16),cx+7.5,cy+11.6+j*5);pdf.setFont('helvetica','normal')})}
   let ty=gy+rows*ch+9;pdf.setFont('helvetica','bold');pdf.setFontSize(11);pdf.setTextColor(...ink);pdf.text('Im Monat vorgestellt',M,ty);pdf.setFont('helvetica','normal');
   const cnt={};Object.values(byDay).flat().forEach(l=>{cnt[l.id]=cnt[l.id]||{n:0,name:l.name,id:l.id};cnt[l.id].n++});S.order.forEach(p=>{if(!cnt[p.id])cnt[p.id]={n:0,name:p.name,id:p.id};else cnt[p.id].name=p.name});
@@ -797,6 +836,32 @@ function startSync(){
   if(!code){try{code=localStorage.getItem(TK)||''}catch(e){}}
   if(code)connect(code);else setTimeout(()=>toast('Nicht mit dem Team verbunden: Menü → Team-Verbindung'),2800);
 }
+
+// ---- Feiertage
+function renderHol(){const on=holOn();$('holT').classList.toggle('on',on);$('holT').setAttribute('aria-checked',on);
+  const t=new Date(),y=t.getFullYear(),L=[...Object.entries(holidays(y)),...Object.entries(holidays(y+1))].filter(([d])=>d>=today()).sort().slice(0,3);
+  $('holNext').textContent='Nächste: '+L.map(([d,n])=>{const [a,b,c]=d.split('-').map(Number);return n+' ('+new Date(a,b-1,c).toLocaleDateString('de-CH',{day:'numeric',month:'numeric'})+')'}).join(', ')}
+$('holT').onclick=()=>{S.skipHol=!holOn();save();renderHol()};
+$('m-days').addEventListener('click',renderHol);
+// ---- Kalender-Export
+const pad=n=>String(n).padStart(2,'0');
+const icsEsc=t=>String(t).replace(/[\;,]/g,m=>'\\'+m).replace(/\n/g,'\\n');
+function buildIcs(pid){
+  const [hh,mm]=($('icsTime').value||'08:00').split(':').map(Number),dur=+$('icsDur').value||30,F=forecast(40).filter(f=>f.p&&(!pid||f.p.id===pid));
+  const stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+Z$/,'Z'),lim=new Date();lim.setDate(lim.getDate()+56);
+  const ev=F.filter(f=>f.d<=lim).map(f=>{const a=new Date(f.d);a.setHours(hh,mm,0,0);const b=new Date(a.getTime()+dur*60000);const L=x=>x.getFullYear()+pad(x.getMonth()+1)+pad(x.getDate())+'T'+pad(x.getHours())+pad(x.getMinutes())+'00';
+    return ['BEGIN:VEVENT','UID:rapport-'+iso(f.d)+'-'+f.p.id+'@clinicum-rapport','DTSTAMP:'+stamp,'DTSTART;TZID=Europe/Zurich:'+L(a),'DTEND;TZID=Europe/Zurich:'+L(b),'SUMMARY:'+icsEsc(pid?'Rapport: ich stelle vor':'Rapport: '+f.p.name+' stellt vor'),'DESCRIPTION:'+icsEsc('Geplant laut Rapport-App, Stand '+new Date().toLocaleDateString('de-CH')+'. Bei Abwesenheiten kann sich die Reihenfolge verschieben.'),'END:VEVENT'].join('\r\n')});
+  return {n:ev.length,txt:['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Rapport//DE','CALSCALE:GREGORIAN','METHOD:PUBLISH','BEGIN:VTIMEZONE','TZID:Europe/Zurich','BEGIN:STANDARD','DTSTART:19701025T030000','RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU','TZOFFSETFROM:+0200','TZOFFSETTO:+0100','END:STANDARD','BEGIN:DAYLIGHT','DTSTART:19700329T020000','RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU','TZOFFSETFROM:+0100','TZOFFSETTO:+0200','END:DAYLIGHT','END:VTIMEZONE',...ev,'END:VCALENDAR'].join('\r\n')+'\r\n'};
+}
+function renderIcs(){const F=forecast(40);
+  $('icsList').innerHTML=S.order.map(p=>{const n=F.filter(f=>f.p&&f.p.id===p.id).length;return `<button class="icsb" data-id="${esc(p.id)}">${av(p,1)}<span>${esc(p.name)}</span><small>Termine laden</small></button>`}).join('')+`<button class="icsb all" data-id=""><span class="av s" style="background:var(--blue)">✓</span><span>Ganzes Team</span><small>alle Termine</small></button>`}
+$('icsList').addEventListener('click',async e=>{const b=e.target.closest('.icsb');if(!b)return;const id=b.dataset.id,p=S.order.find(x=>x.id===id),{n,txt}=buildIcs(id);if(!n){toast('Keine geplanten Termine in den nächsten 8 Wochen');return}
+  if(await saveFile('Rapport '+(p?p.name:'Team')+'.ics',new Blob([txt],{type:'text/calendar'}),'text/calendar'))toast(n+' Termine gespeichert')});
+const openIcs=()=>{setMenu(false);renderIcs();$('ics').hidden=false;document.body.style.overflow='hidden';$('icsX').focus()};
+const closeIcs=()=>{$('ics').hidden=true;document.body.style.overflow=''};
+$('m-ics').onclick=openIcs;$('icsX').onclick=closeIcs;
+$('ics').addEventListener('click',e=>{if(e.target.id==='ics')closeIcs()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('ics').hidden)closeIcs()});
 $('m-log').onclick=()=>{setMenu(false);$('logbox').scrollIntoView({behavior:'smooth',block:'center'})};
 const listClick=e=>{
   const b=e.target.closest('button');if(!b)return;
