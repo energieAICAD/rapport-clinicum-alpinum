@@ -466,7 +466,7 @@ body,.top,.page,li,.sbox,.menu{transition:background-color .3s,color .3s}
   <div class="sbox sbox-s">
     <div class="shead"><h2 id="icsT">In Kalender übernehmen</h2><button class="cnav cx" id="icsX" aria-label="Schliessen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <p class="rdsd">Lädt die geplanten Rapport-Tage der nächsten 8 Wochen als Kalenderdatei. Auf dem iPhone öffnen und «Alle hinzufügen» wählen, am PC mit Outlook öffnen. Spätere Änderungen kommen nicht automatisch nach, dann einfach neu laden.</p>
-    <div class="brow"><label for="icsTime" style="color:var(--mute);font-size:14px;align-self:center">Rapport um</label><input type="time" id="icsTime" value="08:00" style="width:auto"><select id="icsDur" style="width:auto"><option value="30">30 Min.</option><option value="45">45 Min.</option><option value="60">60 Min.</option></select></div>
+    <div class="brow"><label for="icsTime" style="color:var(--mute);font-size:14px;align-self:center">Rapport um</label><input type="time" id="icsTime" value="08:00" style="width:auto"><select id="icsDur" style="width:auto"><option value="20" selected>20 Min.</option><option value="30">30 Min.</option><option value="45">45 Min.</option></select></div>
     <div class="icsl" id="icsList"></div>
   </div>
 </div>
@@ -893,7 +893,7 @@ $('m-days').addEventListener('click',renderHol);
 const pad=n=>String(n).padStart(2,'0');
 const icsEsc=t=>String(t).replace(/[\;,]/g,m=>'\\'+m).replace(/\n/g,'\\n');
 function buildIcs(pid){
-  const [hh,mm]=($('icsTime').value||'08:00').split(':').map(Number),dur=+$('icsDur').value||30,F=forecast(40).filter(f=>f.p&&(!pid||f.p.id===pid));
+  const [hh,mm]=($('icsTime').value||'08:00').split(':').map(Number),dur=+$('icsDur').value||20,F=forecast(40).filter(f=>f.p&&(!pid||f.p.id===pid));
   const stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+Z$/,'Z'),lim=new Date();lim.setDate(lim.getDate()+56);
   const ev=F.filter(f=>f.d<=lim).map(f=>{const a=new Date(f.d);a.setHours(hh,mm,0,0);const b=new Date(a.getTime()+dur*60000);const L=x=>x.getFullYear()+pad(x.getMonth()+1)+pad(x.getDate())+'T'+pad(x.getHours())+pad(x.getMinutes())+'00';
     return ['BEGIN:VEVENT','UID:rapport-'+iso(f.d)+'-'+f.p.id+'@clinicum-rapport','DTSTAMP:'+stamp,'DTSTART;TZID=Europe/Zurich:'+L(a),'DTEND;TZID=Europe/Zurich:'+L(b),'SUMMARY:'+icsEsc(pid?'Rapport: ich stelle vor':'Rapport: '+f.p.name+' stellt vor'),'DESCRIPTION:'+icsEsc('Geplant laut Rapport-App, Stand '+new Date().toLocaleDateString('de-CH')+'. Bei Abwesenheiten kann sich die Reihenfolge verschieben.'),'END:VEVENT'].join('\r\n')});
@@ -925,7 +925,7 @@ $('tQrDl').onclick=async()=>{if(!qrObj)return;const n=qrObj.getModuleCount(),q=4
 // ---- Uhr mit Countdown
 const rapT=()=>(S.rapTime&&/^\d\d:\d\d$/.test(S.rapTime))?S.rapTime:'08:00';
 function nextRapStart(from){const [h,m]=rapT().split(':').map(Number),d=new Date(from);d.setHours(0,0,0,0);
-  for(let i=0;i<60;i++){const st=new Date(d);st.setHours(h,m,0,0);if(isActive(d,i===0&&iso(d)===today())&&st.getTime()+30*60000>from.getTime())return st;d.setDate(d.getDate()+1)}return null}
+  for(let i=0;i<60;i++){const st=new Date(d);st.setHours(h,m,0,0);if(isActive(d,i===0&&iso(d)===today())&&st.getTime()+20*60000>from.getTime())return st;d.setDate(d.getDate()+1)}return null}
 function tick(){const now=new Date(),p2=n=>String(n).padStart(2,'0');
   $('cHM').textContent=p2(now.getHours())+':'+p2(now.getMinutes());$('cS').textContent=':'+p2(now.getSeconds());
   $('cDate').textContent=now.toLocaleDateString('de-CH',{weekday:'long',day:'numeric',month:'long'});
