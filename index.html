@@ -380,7 +380,11 @@ body,.top,.page,li,.sbox,.menu{transition:background-color .3s,color .3s}
 .fmt{width:46px;height:20px;color:var(--mute);opacity:.8}
 .fsend b{display:block;font:500 14px Jost,sans-serif;letter-spacing:.04em;color:var(--ink)}
 .fsend span{font-size:12px}
-.fdev{margin-left:auto;font-size:11px;line-height:1.5;letter-spacing:.04em;opacity:.7;white-space:nowrap;text-align:right}
+.foot{align-items:flex-end;flex-wrap:nowrap}
+@media(max-width:520px){.foot{gap:10px}.fsend{gap:8px;min-width:0}.fmt{width:34px}.fsend b{font-size:13px}.fsend span{font-size:11px}}
+.fsend{align-items:flex-end}
+.fsend span{display:block;line-height:16px}
+.fdev{margin-left:auto;line-height:16px!important;font-size:11px;line-height:1.5;letter-spacing:.04em;opacity:.7;white-space:nowrap;text-align:right}
 #fdevT,#fver{display:inline-block;white-space:nowrap}
 #fver{font-size:10px;letter-spacing:0;opacity:.85}
 .boot .foot{animation:rise .5s .65s cubic-bezier(.2,.8,.2,1) both}
