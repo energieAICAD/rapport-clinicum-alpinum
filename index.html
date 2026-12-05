@@ -389,6 +389,20 @@ body,.top,.page,li,.sbox,.menu{transition:background-color .3s,color .3s}
 #addf{grid-template-columns:minmax(0,1fr) auto auto}
 #npos{width:auto;font-size:15px}
 @media(max-width:520px){#addf{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#addf button{grid-column:1/-1}}
+
+.clock{margin-top:16px;display:flex;align-items:center;justify-content:space-between;gap:14px;background:var(--surf);border-radius:var(--r);padding:14px 18px;box-shadow:var(--sh-1)}
+.ctime{font:400 40px/1 Jost,sans-serif;font-variant-numeric:tabular-nums;color:var(--ink);letter-spacing:.01em}
+.csec{font-size:20px;color:var(--mute)}
+.cdate{font-size:13px;color:var(--mute);margin-top:5px}
+.cright{text-align:right;display:grid;justify-items:end;gap:8px;min-width:0}
+.cmsg{font:500 15px Inter,sans-serif;color:var(--blue)}
+.cbar{width:120px;height:6px;border-radius:9px;background:var(--line);overflow:hidden}
+.cbar i{display:block;height:100%;width:0;background:var(--blue);border-radius:9px;transition:width 1s linear}
+.clock.soon .cmsg{color:var(--off)}
+.clock.soon .cbar i{background:var(--off)}
+.clock.live .cmsg{color:var(--blue);font-weight:600}
+.boot .clock{animation:rise .5s .2s cubic-bezier(.2,.8,.2,1) both}
+@media(max-width:400px){.ctime{font-size:34px}.cbar{width:90px}}
 </style>
 </head>
 <body>
@@ -426,6 +440,10 @@ body,.top,.page,li,.sbox,.menu{transition:background-color .3s,color .3s}
           <path fill="currentColor" opacity=".08" d="M220 160 318 74 344 92 410 22 452 66 476 54 540 118 600 132V160Z"/>
           <path fill="none" stroke="currentColor" stroke-opacity=".14" stroke-width="2" d="M410 22 396 52M410 22 428 46M410 22 404 40M318 74 310 92M476 54 488 72"/>
         </svg>
+      </div>
+      <div class="clock" id="clock" aria-live="off">
+        <div><div class="ctime"><span id="cHM">--:--</span><span class="csec" id="cS">:--</span></div><div class="cdate" id="cDate"></div></div>
+        <div class="cright"><div class="cmsg" id="cMsg"></div><div class="cbar"><i id="cBar"></i></div></div>
       </div>
     </section>
     <section>
@@ -511,6 +529,7 @@ body,.top,.page,li,.sbox,.menu{transition:background-color .3s,color .3s}
     <div class="shead"><h2 id="rdsT">Rapport-Tage</h2><button class="cnav cx" id="rdsX" aria-label="Schliessen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <p class="rdsd">An welchen Wochentagen findet der Rapport statt? Nur an eingeschalteten Tagen läuft der Turnus weiter.</p>
     <div class="days rdsgrid" id="rdbtn"></div>
+    <div class="holrow"><div><b>Rapport-Beginn</b><span>Für den Countdown unter der Karte</span></div><input type="time" id="rapTime" style="width:auto"></div>
     <div class="holrow"><div><b>Feiertage in Liechtenstein überspringen</b><span id="holNext"></span></div><button type="button" class="tgl" id="holT" role="switch" aria-checked="true" aria-label="Feiertage überspringen"><i></i></button></div>
     <button class="rdsok" id="rdsOk">Fertig</button>
   </div>
@@ -902,6 +921,25 @@ $('tQrDl').onclick=async()=>{if(!qrObj)return;const n=qrObj.getModuleCount(),q=4
   g.fillStyle='#fff';g.fillRect(0,0,W,H);g.fillStyle='#1b1916';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(qrObj.isDark(y,x))g.fillRect((x+q)*sc,(y+q)*sc,sc,sc);
   g.fillStyle='#2a241f';g.textAlign='center';g.font='600 46px Jost, Inter, sans-serif';g.fillText('Rapport – Team beitreten',W/2,W+50);g.font='30px Inter, sans-serif';g.fillStyle='#6f655b';g.fillText('Scannen, in Safari öffnen, «Zum Home-Bildschirm»',W/2,W+105);
   const blob=await new Promise(r=>c.toBlob(r,'image/png'));if(await saveFile('Rapport QR-Code.png',blob,'image/png'))toast('QR-Code gespeichert')};
+
+// ---- Uhr mit Countdown
+const rapT=()=>(S.rapTime&&/^\d\d:\d\d$/.test(S.rapTime))?S.rapTime:'08:00';
+function nextRapStart(from){const [h,m]=rapT().split(':').map(Number),d=new Date(from);d.setHours(0,0,0,0);
+  for(let i=0;i<60;i++){const st=new Date(d);st.setHours(h,m,0,0);if(isActive(d,i===0&&iso(d)===today())&&st.getTime()+30*60000>from.getTime())return st;d.setDate(d.getDate()+1)}return null}
+function tick(){const now=new Date(),p2=n=>String(n).padStart(2,'0');
+  $('cHM').textContent=p2(now.getHours())+':'+p2(now.getMinutes());$('cS').textContent=':'+p2(now.getSeconds());
+  $('cDate').textContent=now.toLocaleDateString('de-CH',{weekday:'long',day:'numeric',month:'long'});
+  const st=nextRapStart(now),bar=$('cBar'),msg=$('cMsg'),box=$('clock');let t='',w=0,cls='';
+  if(!st){t='Kein Rapport geplant'}
+  else{const diff=st-now,min=Math.ceil(diff/60000),same=iso(st)===today();
+    if(diff<=0){t='Rapport läuft';w=100;cls='live'}
+    else if(same&&min<=60){t=min<=1?'Rapport beginnt gleich':'Rapport in '+min+' Min.';w=Math.max(2,100-diff/36000);cls=min<=5?'soon':''}
+    else if(same){t='Rapport um '+rapT()}
+    else{const tm=new Date(now);tm.setDate(tm.getDate()+1);t='Nächster Rapport: '+(iso(st)===iso(tm)?'morgen':st.toLocaleDateString('de-CH',{weekday:'short'}).replace('.',''))+', '+rapT()}}
+  msg.textContent=t;bar.style.width=w+'%';box.className='clock '+cls;$('clock').querySelector('.cbar').hidden=!w}
+$('rapTime').addEventListener('change',e=>{if(/^\d\d:\d\d$/.test(e.target.value)){S.rapTime=e.target.value;save();tick()}});
+$('m-days').addEventListener('click',()=>{$('rapTime').value=rapT()});
+tick();setInterval(tick,1000);
 $('m-log').onclick=()=>{setMenu(false);$('logbox').scrollIntoView({behavior:'smooth',block:'center'})};
 const listClick=e=>{
   const b=e.target.closest('button');if(!b)return;
