@@ -381,6 +381,14 @@ body,.top,.page,li,.sbox,.menu{transition:background-color .3s,color .3s}
 .fsend b{display:block;font:500 14px Jost,sans-serif;letter-spacing:.04em;color:var(--ink)}
 .fsend span{font-size:12px}
 .boot .foot{animation:rise .5s .65s cubic-bezier(.2,.8,.2,1) both}
+
+.qrbox{display:grid;justify-items:center;gap:6px;margin:6px 0 4px}
+.qr{width:min(220px,60vw);aspect-ratio:1;background:#fff;border-radius:14px;padding:8px;box-shadow:var(--sh-2);display:grid;place-items:center;color:#6f655b;font-size:13px;text-align:center}
+.qr svg{width:100%;height:100%;display:block}
+.qrbox p{margin:0;font-size:13px}
+#addf{grid-template-columns:minmax(0,1fr) auto auto}
+#npos{width:auto;font-size:15px}
+@media(max-width:520px){#addf{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#addf button{grid-column:1/-1}}
 </style>
 </head>
 <body>
@@ -451,8 +459,9 @@ body,.top,.page,li,.sbox,.menu{transition:background-color .3s,color .3s}
     <div class="bgrp" id="tInvite">
       <b>Team einladen</b>
       <p>Diesen Link an alle schicken. Wer ihn öffnet, ist mit eurer gemeinsamen Liste verbunden. Danach in Safari «Zum Home-Bildschirm».</p>
+      <div class="qrbox"><div id="tQr" class="qr" aria-label="QR-Code zum Einladungslink"></div><p>Mit der Handy-Kamera scannen</p></div>
+      <div class="brow"><button class="bbtn" id="tCopy">Link kopieren</button><button class="bbtn" id="tQrDl">QR-Code speichern</button></div>
       <input id="tLink" readonly>
-      <button class="bbtn" id="tCopy">Link kopieren</button>
     </div>
     <div class="bgrp">
       <b>Mit Team-Code verbinden</b>
@@ -491,6 +500,7 @@ body,.top,.page,li,.sbox,.menu{transition:background-color .3s,color .3s}
     <h3 class="csub">Neue Person</h3>
     <form class="add" id="addf">
         <input id="nname" placeholder="Vorname" autocomplete="off" required>
+        <select id="npos" aria-label="Einreihen"><option value="mid">fair einreihen</option><option value="end">ganz hinten</option><option value="start">ganz vorne</option></select>
         <button type="submit">Hinzufügen</button>
     </form>
     <button class="rdsok" id="mgrOk">Fertig</button>
@@ -836,7 +846,7 @@ function renderTeam(){
   const st=$('tStat');
   st.textContent=syncState==='on'?'Verbunden. Alle Änderungen erscheinen sofort auf allen Geräten.':syncState==='offline'?'Gerade keine Verbindung. Änderungen werden nachgeholt, sobald das Internet wieder da ist.':'Nicht verbunden. Diese App speichert nur auf diesem Gerät.';
   st.className='bstat'+(syncState==='on'?' ok':syncState==='offline'?' warn':'');
-  $('tInvite').hidden=!team;$('tLink').value=team?invite():'';$('tCode').value='';
+  $('tInvite').hidden=!team;$('tLink').value=team?invite():'';$('tCode').value='';renderQr();
 }
 $('tCopy').onclick=async()=>{try{await navigator.clipboard.writeText(invite());toast('Link kopiert')}catch(e){$('tLink').select();toast('Link markiert, bitte kopieren')}};
 $('tGo').onclick=()=>{let c=$('tCode').value.trim();const m=c.match(/team=([A-Za-z0-9]+)/);if(m)c=m[1];if(c.length<20){toast('Dieser Code ist zu kurz');return}connect(c);toast('Verbinde mit dem Team …');renderTeam()};
@@ -879,6 +889,19 @@ const closeIcs=()=>{$('ics').hidden=true;document.body.style.overflow=''};
 $('m-ics').onclick=openIcs;$('icsX').onclick=closeIcs;
 $('ics').addEventListener('click',e=>{if(e.target.id==='ics')closeIcs()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('ics').hidden)closeIcs()});
+
+// ---- QR-Code
+const loadQr=()=>window.qrcode?Promise.resolve():new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js';sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)});
+let qrObj=null;
+async function renderQr(){const box=$('tQr');if(!team){box.textContent='';return}
+  try{await loadQr()}catch(e){box.textContent='QR-Code braucht Internet';return}
+  qrObj=qrcode(0,'M');qrObj.addData(invite());qrObj.make();
+  const n=qrObj.getModuleCount(),q=2;let d='';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(qrObj.isDark(y,x))d+=`M${x+q} ${y+q}h1v1h-1z`;
+  box.innerHTML=`<svg viewBox="0 0 ${n+2*q} ${n+2*q}" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#1b1916"/></svg>`}
+$('tQrDl').onclick=async()=>{if(!qrObj)return;const n=qrObj.getModuleCount(),q=4,sc=20,W=(n+2*q)*sc,H=W+150,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+  g.fillStyle='#fff';g.fillRect(0,0,W,H);g.fillStyle='#1b1916';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(qrObj.isDark(y,x))g.fillRect((x+q)*sc,(y+q)*sc,sc,sc);
+  g.fillStyle='#2a241f';g.textAlign='center';g.font='600 46px Jost, Inter, sans-serif';g.fillText('Rapport – Team beitreten',W/2,W+50);g.font='30px Inter, sans-serif';g.fillStyle='#6f655b';g.fillText('Scannen, in Safari öffnen, «Zum Home-Bildschirm»',W/2,W+105);
+  const blob=await new Promise(r=>c.toBlob(r,'image/png'));if(await saveFile('Rapport QR-Code.png',blob,'image/png'))toast('QR-Code gespeichert')};
 $('m-log').onclick=()=>{setMenu(false);$('logbox').scrollIntoView({behavior:'smooth',block:'center'})};
 const listClick=e=>{
   const b=e.target.closest('button');if(!b)return;
@@ -913,7 +936,10 @@ $('list').addEventListener('change',listChange);$('mlist').addEventListener('cha
 $('addf').addEventListener('submit',e=>{
   e.preventDefault();
   const name=$('nname').value.trim();if(!name)return;
-  S.order.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name,off:[]});
+  const np={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name,off:[]},pos=$('npos').value,n=S.order.length;
+  const at=pos==='start'?0:pos==='end'?n:Math.ceil(n/2);
+  S.order.splice(at,0,np);
+  toast(name+' ist jetzt auf Platz '+(at+1)+(pos==='mid'?' (nach etwa einer halben Runde dran)':''));
   $('nname').value='';$('nname').focus();save();
 });
 
