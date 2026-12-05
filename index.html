@@ -751,7 +751,7 @@ function render(){
   const cur=current();
   const hr=new Date().getHours(),greet=hr<11?'Guten Morgen':hr<17?'Guten Tag':'Guten Abend';
   const rd=isRapDay(),wdn=DAYNAME[new Date().getDay()];
-  $('lbl').textContent=greet+' · '+new Date().toLocaleDateString('de-CH',{weekday:'long',day:'numeric',month:'long'});
+  $('lbl').textContent=greet;
   $('dact').hidden=!rd;$('done').hidden=false;
   $('extra').hidden=true;
   $('extra').lastElementChild.textContent=S.extra===today()?'Ausnahme aufheben':'Heute ausnahmsweise Rapport';
