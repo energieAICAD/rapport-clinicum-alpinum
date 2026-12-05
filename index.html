@@ -446,6 +446,27 @@ body,.top,.page,li,.sbox,.menu{transition:background-color .3s,color .3s}
 .rf>span{font-size:12px;color:var(--mute)}
 .rcus{display:inline-flex;align-items:center;gap:6px;font-size:14px;min-height:40px}
 .radd select,.radd input{width:auto;min-height:40px;padding:6px 8px;font-size:15px}
+
+.page .week{display:block;margin-top:12px}
+.wpages{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.wpages::-webkit-scrollbar{display:none}
+.wpage{flex:0 0 100%;scroll-snap-align:start;min-width:0}
+.wlab{font:500 12px Jost,sans-serif;letter-spacing:.08em;text-transform:uppercase;opacity:.8;margin:0 2px 6px}
+.wgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:2px}
+.wdots{display:flex;justify-content:center;gap:6px;margin-top:8px}
+.wdot{width:7px;height:7px;min-height:0;padding:0;border-radius:50%;border:0;background:rgb(255 255 255/.35);box-shadow:none}
+.wdot.on{background:#fff;width:18px;border-radius:9px}
+.wdot:hover{transform:none;box-shadow:none}
+
+ol.editing li:not(.open) .more{display:none}
+ol.editing li:not(.open) .row{padding-bottom:0;border-bottom:0}
+ol.editing .row{cursor:pointer}
+ol.editing .tog svg{width:18px;height:18px;transition:transform .2s}
+ol.editing li.open .tog svg{transform:rotate(180deg)}
+ol.editing li.open .tog{background:var(--blue);color:var(--blueink);border-color:var(--blue)}
+.hlist{margin:0 0 6px;padding-left:20px;display:grid;gap:10px;font-size:15px;line-height:1.45}
+.hlist li{padding:0;border:0;background:none;box-shadow:none}
+.hlist b{font-weight:600}
 </style>
 </head>
 <body>
@@ -462,6 +483,7 @@ body,.top,.page,li,.sbox,.menu{transition:background-color .3s,color .3s}
     <button id="m-ics"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4M12 12.5v5M9.5 15l2.5 2.5 2.5-2.5"/></svg><span>In Kalender übernehmen</span></button>
     <button id="m-bak"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11M7.5 9.5L12 14l4.5-4.5"/><path d="M4 15v3a2 2 0 002 2h12a2 2 0 002-2v-3"/></svg><span>Sicherung</span></button>
     <button id="m-team" hidden><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 0113.7-5.6M20 12a8 8 0 01-13.7 5.6"/><path d="M18 3v4h-4M6 21v-4h4"/></svg><span>Team-Verbindung</span></button>
+    <button id="m-help"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.3a2.5 2.5 0 014.8.9c0 1.7-2.4 2.2-2.4 3.6M12 16.8v.2"/></svg><span>So funktioniert's</span></button>
     <button id="m-log"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span>Zuletzt vorgestellt</span></button>
   </nav>
 </div>
@@ -507,6 +529,21 @@ body,.top,.page,li,.sbox,.menu{transition:background-color .3s,color .3s}
   </footer>
 </div>
 
+<div class="sheet" id="help" hidden role="dialog" aria-modal="true" aria-labelledby="helpT">
+  <div class="sbox sbox-s">
+    <div class="shead"><h2 id="helpT">So funktioniert's</h2><button class="cnav cx" id="helpX" aria-label="Schliessen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <ol class="hlist">
+      <li><b>Einmal pro Woche.</b> Die App verteilt jede Woche alle Psychologinnen auf die Rapport-Tage, jede genau einmal.</li>
+      <li><b>Wechselnde Tage.</b> Wer letzte Woche am Montag dran war, bekommt diese Woche möglichst einen anderen Tag.</li>
+      <li><b>Freie Tage zählen.</b> Freie Wochentage, besondere freie Tage, Ferien und Feiertage in Liechtenstein werden automatisch berücksichtigt.</li>
+      <li><b>Wer fehlt, rückt nach.</b> Bei der heutigen Person auf «Weg» tippen: Jemand anderes übernimmt heute, die abgemeldete Person bekommt den nächsten möglichen Tag.</li>
+      <li><b>Nach dem Rapport</b> auf den runden Haken tippen. Das wird in der Monatsübersicht und in der Statistik gespeichert.</li>
+      <li><b>Tauschen:</b> In der Wochenvorschau zwei Tage nacheinander antippen. Zum Blättern nach links wischen.</li>
+      <li><b>Für alle gleich.</b> Änderungen erscheinen sofort auf allen verbundenen Handys (grüner Punkt oben).</li>
+    </ol>
+    <button class="rdsok" id="helpOk">Verstanden</button>
+  </div>
+</div>
 <div class="sheet" id="stat" hidden role="dialog" aria-modal="true" aria-labelledby="statT">
   <div class="sbox sbox-m">
     <div class="shead"><h2 id="statT">Wochentags-Statistik</h2><button class="cnav cx" id="statX" aria-label="Schliessen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -656,6 +693,7 @@ const MONTHS=['Januar','Februar','März','April','Mai','Juni','Juli','August','S
 const DAYNAME=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
 const LOCAL_SEED=[['Sabine',[5]],['Theresa',[1]],['Sandra',[3]],['Adina',[2]],['Noelia',[1,4]]];
 let S={order:[],absent:{date:'',ids:[]},log:[]};
+const OPEN=new Set();
 let swapSel=-1,fileH=null,bakState='none',prev=null,editing=false,showRd=false,doc=null,mode='local';
 const LS='rapport-queue-v3';
 
@@ -764,9 +802,11 @@ function render(){
   $('done').disabled=!cur;$('undo').disabled=!prev;
   $('empty').hidden=!!S.order.length;
   $('edit').hidden=true;
-  const FC=forecast(),strip=[];{const fi=new Map(FC.map((f,k)=>[iso(f.d),k])),d=new Date();d.setHours(0,0,0,0);for(let i=0;i<30&&strip.length<5;i++){const ds=iso(d),hn=rapDays().includes(d.getDay())?holName(d):'';if(hn)strip.push({hol:hn,d:new Date(d)});else if(fi.has(ds))strip.push({k:fi.get(ds)});d.setDate(d.getDate()+1)}}
+  const FC=forecast(30),fi=new Map(FC.map((f,k)=>[iso(f.d),k])),pages=[];{const T=new Date();T.setHours(0,0,0,0);const m0=new Date(T);m0.setDate(m0.getDate()-((m0.getDay()+6)%7));for(let w=0;w<5;w++){const cells=[];for(let i=0;i<7;i++){const d=new Date(m0);d.setDate(d.getDate()+w*7+i);if(d<T||!rapDays().includes(d.getDay()))continue;const ds=iso(d),hn=holName(d);if(hn)cells.push({hol:hn,d});else if(fi.has(ds))cells.push({k:fi.get(ds)})}const a=new Date(m0);a.setDate(a.getDate()+w*7);const e=new Date(a);e.setDate(e.getDate()+4);if(cells.length)pages.push({lab:w===0?'Diese Woche':w===1?'Nächste Woche':a.getDate()+'.'+(a.getMonth()===e.getMonth()?'':' '+MONN[a.getMonth()].slice(0,3)+'.')+' – '+e.getDate()+'. '+MONN[e.getMonth()].slice(0,3)+'.',cells})}}
   {const el=$('fhol');if(!holOn()){el.hidden=true}else{const t=today(),y=new Date().getFullYear(),N=[...Object.entries(holidays(y)),...Object.entries(holidays(y+1))].filter(([d])=>d>=t).sort()[0];el.hidden=!N;if(N){const [a,b,c]=N[0].split('-').map(Number),dd=new Date(a,b-1,c),diff=Math.round((dd-new Date(new Date().setHours(0,0,0,0)))/864e5);el.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8-4.3-4.1 5.9-.9z"/></svg><span></span>';el.lastChild.textContent=(diff===0?'Heute Feiertag: ':'Nächster Feiertag: ')+N[1]+(diff===0?'':', '+dd.toLocaleDateString('de-CH',{weekday:'short',day:'numeric',month:'long'})+(diff===1?' (morgen)':diff<7?' (in '+diff+' Tagen)':''))}}}
-  $('week').innerHTML=S.order.length?strip.map(x=>x.hol?`<div class="wd hol" title="${esc(x.hol)}"><b>${x.d.toLocaleDateString('de-CH',{weekday:'short'}).replace('.','')} ${x.d.getDate()}.</b><span class="hic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8-4.3-4.1 5.9-.9z"/></svg></span><span>${esc(x.hol)}</span></div>`:[FC[x.k]].map(f=>{const k=x.k;return `<button type="button" class="wd${f.isT&&rd?' now':''}${f.p?'':' none'}${swapSel===k?' sel':''}" data-k="${k}" ${f.p?'':'disabled'} aria-label="${esc(f.p?f.p.name:'niemand')}, ${f.d.toLocaleDateString('de-CH',{weekday:'long'})}: zum Tauschen antippen"><b>${f.d.toLocaleDateString('de-CH',{weekday:'short'}).replace('.','')} ${f.d.getDate()}.</b>${f.p?av(f.p,1):'<span class="av s" style="background:#b8ab9a">–</span>'}<span>${esc(f.p?f.p.name:'niemand')}</span></button>`})[0]).join(''):'';
+  {const sc=document.getElementById('wpages'),keep=sc?sc.scrollLeft:0;
+  $('week').innerHTML=S.order.length?`<div class="wpages" id="wpages">${pages.map((pg,pi)=>`<div class="wpage" data-p="${pi}"><div class="wlab">${esc(pg.lab)}</div><div class="wgrid">${pg.cells.map(x=>x.hol?`<div class="wd hol" title="${esc(x.hol)}"><b>${x.d.toLocaleDateString('de-CH',{weekday:'short'}).replace('.','')} ${x.d.getDate()}.</b><span class="hic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8-4.3-4.1 5.9-.9z"/></svg></span><span>${esc(x.hol)}</span></div>`:[FC[x.k]].map(f=>{const k=x.k;return `<button type="button" class="wd${f.isT&&rd?' now':''}${f.p?'':' none'}${swapSel===k?' sel':''}" data-k="${k}" ${f.p?'':'disabled'} aria-label="${esc(f.p?f.p.name:'niemand')}, ${f.d.toLocaleDateString('de-CH',{weekday:'long'})}: zum Tauschen antippen"><b>${f.d.toLocaleDateString('de-CH',{weekday:'short'}).replace('.','')} ${f.d.getDate()}.</b>${f.p?av(f.p,1):'<span class="av s" style="background:#b8ab9a">–</span>'}<span>${esc(f.p?f.p.name:'niemand')}</span></button>`})[0]).join('')}</div></div>`).join('')}</div><div class="wdots">${pages.map((pg,pi)=>`<button type="button" class="wdot${pi===0?' on':''}" data-go="${pi}" aria-label="${esc(pg.lab)}"></button>`).join('')}</div>`:'';
+  const sc2=document.getElementById('wpages');if(sc2){sc2.scrollLeft=keep;sc2.onscroll=()=>{const n=Math.round(sc2.scrollLeft/sc2.clientWidth);document.querySelectorAll('.wdot').forEach((b,k)=>b.classList.toggle('on',k===n))};sc2.onscroll()}}
   const before={};document.querySelectorAll('#list li[data-id]').forEach(li=>before[li.dataset.id]=li.getBoundingClientRect().top);
   const ym=today().slice(0,7),monthCount={};(S.log||[]).forEach(l=>{if(l.d&&l.d.startsWith(ym))monthCount[l.id]=(monthCount[l.id]||0)+1});
   const build=(editing)=>(editing?S.order:viewOrder()).map((p)=>{const i=S.order.indexOf(p);
@@ -775,7 +815,7 @@ function render(){
     const vacTxt=p.from&&p.to&&p.to>=today()?'Ferien '+fmt(p.from)+' bis '+fmt(p.to):'';
     const info=[offTxt,...(p.rules||[]).filter(Boolean).map(ruleTxt),vacTxt].filter(Boolean).join(' · ');
     const right=editing
-      ?`<span class="btns"><button class="sm" data-a="up" data-i="${i}" aria-label="Nach oben" ${i?'':'disabled'}>↑</button><button class="sm" data-a="dn" data-i="${i}" aria-label="Nach unten" ${i<S.order.length-1?'':'disabled'}>↓</button><button class="sm rm" data-a="rm" data-i="${i}" aria-label="${esc(p.name)} entfernen" title="Entfernen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12M9 7V4h6v3"/></svg></button></span>`
+      ?`<span class="btns"><button class="sm" data-a="up" data-i="${i}" aria-label="Nach oben" ${i?'':'disabled'}>↑</button><button class="sm" data-a="dn" data-i="${i}" aria-label="Nach unten" ${i<S.order.length-1?'':'disabled'}>↓</button><button class="sm rm" data-a="rm" data-i="${i}" aria-label="${esc(p.name)} entfernen" title="Entfernen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12M9 7V4h6v3"/></svg></button><button class="sm tog" data-a="tog" data-i="${i}" aria-expanded="${OPEN.has(p.id)}" aria-label="${esc(p.name)} ${OPEN.has(p.id)?'zuklappen':'bearbeiten'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></span>`
       :!(c||manual)?(w&&!manual?'':`<span class="seg lock" aria-hidden="true"><button class="da" disabled tabindex="-1">Da</button><button disabled tabindex="-1">Weg</button></span>`):`<span class="seg${w&&!manual?' lock':''}" role="group" aria-label="${esc(p.name)} heute"><button class="${w?'':'da'}" data-a="set" data-v="da" data-i="${i}" aria-pressed="${!w}" ${w&&!manual?'disabled':''}>Da</button><button class="${w?'weg':''}" data-a="set" data-v="weg" data-i="${i}" aria-pressed="${!!w}" ${w&&!manual?'disabled':''}>Weg</button></span>`;
     const more=editing?`<div class="more">
       <div class="vac"><span>Name:</span><input type="text" id="n${i}" value="${esc(p.name)}" data-a="name" data-i="${i}" style="width:min(220px,100%)"></div>
@@ -795,7 +835,7 @@ function render(){
     const cmp=false;
     const mc=monthCount[p.id]||0;
     const dots=editing?'':`<span class="drow"><span class="dots" title="${esc(offTxt||'jeden Tag da')}">${DAYS.map(([d,l])=>`<i class="${(p.off||[]).includes(d)?'x':''}${d===new Date().getDay()?' t':''}" data-l="${l}"></i>`).join('')}</span><span class="mc">${mc}× im ${MONTHS[new Date().getMonth()]}</span></span>`;
-    return `<li data-id="${esc(p.id)}" class="${c?'cur':''}${w?' off':''}${cmp?' cmp':''}"><div class="row">${av(p,cmp)}<span class="nm"><span>${esc(p.name)}</span>${w?`<b class="tag o">${ICON[w]||''}${esc(w)}</b>`:''}${editing&&info?`<small>${esc(info)}</small>`:''}${dots}</span>${right}</div>${more}</li>`;
+    return `<li data-id="${esc(p.id)}" class="${editing&&OPEN.has(p.id)?'open ':''}${c?'cur':''}${w?' off':''}${cmp?' cmp':''}"><div class="row">${av(p,cmp)}<span class="nm"><span>${esc(p.name)}</span>${w?`<b class="tag o">${ICON[w]||''}${esc(w)}</b>`:''}${editing&&info?`<small>${esc(info)}</small>`:''}${dots}</span>${right}</div>${more}</li>`;
   }).join('');
   $('list').innerHTML=build(false);
   if(!$('mgr').hidden)$('mlist').innerHTML=build(true);
@@ -882,15 +922,16 @@ $('calNext').onclick=()=>{calM=new Date(calM.getFullYear(),calM.getMonth()+1,1);
 
 const toast=(t)=>{const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove('show'),3200)};
 // ---- Tauschen in der Wochenvorschau
-$('week').addEventListener('click',e=>{
-  const b=e.target.closest('.wd');if(!b||b.disabled)return;
-  const k=+b.dataset.k,F=forecast();
+$('week').addEventListener('click',e=>{const g=e.target.closest('.wdot');if(g){const sc=document.getElementById('wpages');sc.scrollTo({left:+g.dataset.go*sc.clientWidth,behavior:'smooth'});return}
+
+  const b=e.target.closest('.wd');if(!b||b.disabled||b.dataset.k==null)return;
+  const k=+b.dataset.k,F=forecast(30);
   if(swapSel<0){swapSel=k;render();toast('Zweiten Tag antippen zum Tauschen');return}
   if(swapSel===k){swapSel=-1;render();return}
   const a=F[swapSel],c=F[k];swapSel=-1;
   if(!a.p||!c.p||a.p.id===c.p.id){render();toast('Gleiche Person, nichts zu tauschen');return}
   const old=clone(S.pins||{}),bk=clone(S);S.pins=S.pins||{};S.pins[iso(a.d)]=c.p.id;S.pins[iso(c.d)]=a.p.id;
-  const G=forecast(),ka=F.indexOf(a),kc=F.indexOf(c);
+  const G=forecast(30),ka=F.indexOf(a),kc=F.indexOf(c);
   if(G[ka]&&G[kc]&&G[ka].p&&G[kc].p&&G[ka].p.id===c.p.id&&G[kc].p.id===a.p.id){prev=bk;save(true);toast(a.p.name+' und '+c.p.name+' getauscht')}
   else{S.pins=old;render();const wd=x=>x.d.toLocaleDateString('de-CH',{weekday:'long'});toast('Tausch geht nicht: '+(whyOn(c.p,a.d,false)?c.p.name+' fehlt am '+wd(a):a.p.name+' fehlt am '+wd(c)))}
 });
@@ -1092,10 +1133,17 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('stat').hidden)c
 document.addEventListener('change',e=>{const el=e.target;if(!el.dataset)return;
   if(el.dataset.rd!=null){const i=el.dataset.rd,sel=$('rt'+i),cur=sel.value;sel.innerHTML=recurOpts(el.value).map(([v,l])=>`<option value="${v}">${esc(l)}</option>`).join('');if([...sel.options].some(o=>o.value===cur))sel.value=cur;sel.dispatchEvent(new Event('change',{bubbles:true}))}
   if(el.dataset.rt!=null){const i=el.dataset.rt,t=el.value;$('rc'+i).hidden=t!=='custom';$('rbl'+i).hidden=t==='once'}});
+
+const openHelp=()=>{setMenu(false);$('help').hidden=false;document.body.style.overflow='hidden';$('helpX').focus()};
+const closeHelp=()=>{$('help').hidden=true;document.body.style.overflow=''};
+$('m-help').onclick=openHelp;$('helpX').onclick=closeHelp;$('helpOk').onclick=closeHelp;
+$('help').addEventListener('click',e=>{if(e.target.id==='help')closeHelp()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('help').hidden)closeHelp()});
 $('m-log').onclick=()=>{setMenu(false);$('logbox').scrollIntoView({behavior:'smooth',block:'center'})};
 const listClick=e=>{
   const b=e.target.closest('button');if(!b)return;
   const i=+b.dataset.i,a=b.dataset.a,o=S.order,p=o[i];
+  if(a==='tog'){OPEN.has(p.id)?OPEN.delete(p.id):OPEN.add(p.id);render();return}
   if(a==='set'){
     const t=today();if(!S.absent||S.absent.date!==t)S.absent={date:t,ids:[]};
     const ids=S.absent.ids.filter(x=>x!==p.id);
@@ -1128,7 +1176,7 @@ const listClick=e=>{
   else return;
   save();
 };
-$('list').onclick=listClick;$('mlist').onclick=listClick;
+$('list').onclick=listClick;$('mlist').onclick=e=>{if(!e.target.closest('button,input,select,label')){const row=e.target.closest('.row');if(row){const li=row.closest('li'),id=li&&li.dataset.id;if(id){OPEN.has(id)?OPEN.delete(id):OPEN.add(id);render()}return}}listClick(e)};
 const listChange=e=>{
   const el=e.target;if(el.tagName!=='INPUT'||!el.dataset.a)return;
   const p=S.order[+el.dataset.i];if(el.dataset.a==='name'&&!el.value.trim()){el.value=p.name;return}p[el.dataset.a]=el.dataset.a==='name'?el.value.trim():el.value;
@@ -1141,7 +1189,7 @@ $('addf').addEventListener('submit',e=>{
   const name=$('nname').value.trim();if(!name)return;
   const np={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name,off:[]},pos=$('npos').value,n=S.order.length;
   const at=pos==='start'?0:pos==='end'?n:Math.ceil(n/2);
-  S.order.splice(at,0,np);
+  S.order.splice(at,0,np);OPEN.add(np.id);
   toast(name+' ist jetzt auf Platz '+(at+1)+(pos==='mid'?' (nach etwa einer halben Runde dran)':''));
   $('nname').value='';$('nname').focus();save();
 });
