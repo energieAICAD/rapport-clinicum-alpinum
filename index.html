@@ -372,6 +372,15 @@ body,.top,.page,li,.sbox,.menu{transition:background-color .3s,color .3s}
 .page .wd.hol span:last-child{font-size:11px;line-height:1.15;white-space:normal;text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .hic{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:rgb(255 255 255/.18);box-shadow:0 0 0 1.5px rgb(255 255 255/.6)}
 .hic svg{width:16px;height:16px}
+
+.foot{margin-top:clamp(36px,6vw,64px);padding-top:22px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 28px;color:var(--mute);font-size:14px}
+.fhol{margin:0;display:flex;align-items:center;gap:8px}
+.fhol svg{width:16px;height:16px;color:var(--off);flex:none}
+.fsend{display:flex;align-items:center;gap:12px}
+.fmt{width:46px;height:20px;color:var(--mute);opacity:.8}
+.fsend b{display:block;font:500 14px Jost,sans-serif;letter-spacing:.04em;color:var(--ink)}
+.fsend span{font-size:12px}
+.boot .foot{animation:rise .5s .65s cubic-bezier(.2,.8,.2,1) both}
 </style>
 </head>
 <body>
@@ -418,6 +427,13 @@ body,.top,.page,li,.sbox,.menu{transition:background-color .3s,color .3s}
       <div class="log" id="logbox"><h2>Zuletzt vorgestellt</h2><div id="log"></div></div>
     </section>
   </div>
+  <footer class="foot">
+    <p class="fhol" id="fhol"></p>
+    <div class="fsend">
+      <svg class="fmt" viewBox="0 0 160 70" aria-hidden="true"><path d="M6 64 L42 26 L52 36 L76 6 L108 48 L118 40 L154 64" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M76 6 L68 22 M76 6 L83 18" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg>
+      <div><b>Clinicum Alpinum · Gaflei</b><span>Interne App · keine Patientendaten</span></div>
+    </div>
+  </footer>
 </div>
 
 <div class="sheet" id="ics" hidden role="dialog" aria-modal="true" aria-labelledby="icsT">
@@ -606,6 +622,7 @@ function render(){
   $('empty').hidden=!!S.order.length;
   $('edit').hidden=true;
   const FC=forecast(),strip=[];{const fi=new Map(FC.map((f,k)=>[iso(f.d),k])),d=new Date();d.setHours(0,0,0,0);for(let i=0;i<30&&strip.length<5;i++){const ds=iso(d),hn=rapDays().includes(d.getDay())?holName(d):'';if(hn)strip.push({hol:hn,d:new Date(d)});else if(fi.has(ds))strip.push({k:fi.get(ds)});d.setDate(d.getDate()+1)}}
+  {const el=$('fhol');if(!holOn()){el.hidden=true}else{const t=today(),y=new Date().getFullYear(),N=[...Object.entries(holidays(y)),...Object.entries(holidays(y+1))].filter(([d])=>d>=t).sort()[0];el.hidden=!N;if(N){const [a,b,c]=N[0].split('-').map(Number),dd=new Date(a,b-1,c),diff=Math.round((dd-new Date(new Date().setHours(0,0,0,0)))/864e5);el.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8-4.3-4.1 5.9-.9z"/></svg><span></span>';el.lastChild.textContent=(diff===0?'Heute Feiertag: ':'Nächster Feiertag: ')+N[1]+(diff===0?'':', '+dd.toLocaleDateString('de-CH',{weekday:'short',day:'numeric',month:'long'})+(diff===1?' (morgen)':diff<7?' (in '+diff+' Tagen)':''))}}}
   $('week').innerHTML=S.order.length?strip.map(x=>x.hol?`<div class="wd hol" title="${esc(x.hol)}"><b>${x.d.toLocaleDateString('de-CH',{weekday:'short'}).replace('.','')} ${x.d.getDate()}.</b><span class="hic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8-4.3-4.1 5.9-.9z"/></svg></span><span>${esc(x.hol)}</span></div>`:[FC[x.k]].map(f=>{const k=x.k;return `<button type="button" class="wd${f.isT&&rd?' now':''}${f.p?'':' none'}${swapSel===k?' sel':''}" data-k="${k}" ${f.p?'':'disabled'} aria-label="${esc(f.p?f.p.name:'niemand')}, ${f.d.toLocaleDateString('de-CH',{weekday:'long'})}: zum Tauschen antippen"><b>${f.d.toLocaleDateString('de-CH',{weekday:'short'}).replace('.','')} ${f.d.getDate()}.</b>${f.p?av(f.p,1):'<span class="av s" style="background:#b8ab9a">–</span>'}<span>${esc(f.p?f.p.name:'niemand')}</span></button>`})[0]).join(''):'';
   const before={};document.querySelectorAll('#list li[data-id]').forEach(li=>before[li.dataset.id]=li.getBoundingClientRect().top);
   const ym=today().slice(0,7),monthCount={};(S.log||[]).forEach(l=>{if(l.d&&l.d.startsWith(ym))monthCount[l.id]=(monthCount[l.id]||0)+1});
