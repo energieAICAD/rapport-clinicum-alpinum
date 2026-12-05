@@ -546,7 +546,7 @@ function easter(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=
 const HOLC={};
 function holidays(y){if(HOLC[y])return HOLC[y];const H={},add=(d,n)=>{H[iso(d)]=n},fx=(m,d,n)=>add(new Date(y,m-1,d),n),E=easter(y),rel=(o,n)=>{const d=new Date(E);d.setDate(d.getDate()+o);add(d,n)};
   fx(1,1,'Neujahr');fx(1,6,'Heilige Drei Könige');fx(2,2,'Mariä Lichtmess');fx(3,19,'St. Josef');fx(5,1,'Tag der Arbeit');fx(8,15,'Staatsfeiertag');fx(9,8,'Mariä Geburt');fx(11,1,'Allerheiligen');fx(12,8,'Mariä Empfängnis');fx(12,25,'Weihnachten');fx(12,26,'Stephanstag');
-  rel(-2,'Karfreitag');rel(1,'Ostermontag');rel(39,'Auffahrt');rel(50,'Pfingstmontag');rel(60,'Fronleichnam');return HOLC[y]=H}
+  rel(1,'Ostermontag');rel(39,'Auffahrt');rel(50,'Pfingstmontag');rel(60,'Fronleichnam');return HOLC[y]=H}
 const holOn=()=>S.skipHol!==false;
 const holName=d=>holOn()?holidays(d.getFullYear())[iso(d)]||'':'';
 const isActive=(d,isT)=>(rapDays().includes(d.getDay())&&!holName(d))||(isT&&S.extra===today());
