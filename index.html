@@ -308,6 +308,9 @@ li:nth-child(4).cmp{margin-top:6px}
 .rdsok{width:100%;margin-top:18px;background:var(--blue);color:var(--blueink);border-color:var(--blue)}
 
 .sbox-m{width:min(640px,100%)}
+.hvid{margin:0 0 16px;display:grid;gap:6px;justify-items:center}
+.hvid video{width:min(100%,340px);aspect-ratio:9/16;border-radius:18px;background:#15120f;box-shadow:var(--sh-2);display:block}
+.hvid p{margin:0;font-size:13px;color:var(--mute)}
 .sbox-m .shead h2{text-align:left;padding-left:4px}
 #mlist{margin-top:4px}
 #mgr .add{margin-top:0}
@@ -353,7 +356,7 @@ ol.editing .row{grid-template-columns:40px minmax(0,1fr) auto}
 .thm.isdark .moon{display:none}
 body,.top,.page,li,.sbox,.menu{transition:background-color .3s,color .3s}
 
-.syncdot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-left:10px;vertical-align:middle;background:var(--mute);opacity:.6}
+.syncdot{display:inline-block;flex:none;align-self:center;width:8px;height:8px;min-height:0;line-height:0;border-radius:50%;margin-left:10px;vertical-align:middle;background:var(--mute);opacity:.6}
 .syncdot.on{background:#7fae5c;opacity:1;box-shadow:0 0 0 3px color-mix(in srgb,#7fae5c 25%,transparent)}
 .syncdot.offline{background:var(--off);opacity:1}
 #tLink{font-size:14px}
@@ -606,6 +609,7 @@ ol.editing li.open .tog{background:var(--blue);color:var(--blueink);border-color
 <div class="sheet" id="help" hidden role="dialog" aria-modal="true" aria-labelledby="helpT">
   <div class="sbox sbox-s">
     <div class="shead"><h2 id="helpT">So funktioniert's</h2><button class="cnav cx" id="helpX" aria-label="Schliessen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="hvid"><video id="helpVid" controls playsinline preload="none" poster="img/erklaervideo.jpg" src="img/erklaervideo.mp4"></video><p>Erklärvideo, 1 Minute 20 · mit Ton</p></div>
     <ol class="hlist">
       <li><b>Einmal pro Woche.</b> Die App verteilt jede Woche alle Psychologinnen auf die Rapport-Tage, jede genau einmal.</li>
       <li><b>Wechselnde Tage.</b> Wer letzte Woche am Montag dran war, bekommt diese Woche möglichst einen anderen Tag.</li>
@@ -1444,7 +1448,8 @@ function updRulePrev(i){const el=$('rp'+i),p=S.order[+i];if(!el||!p)return;const
   const r=buildRule(i);el.textContent=r.err||rulePrev(p.name,r.rr);el.className='rprev'+(r.err?' err':'')}
 
 const openHelp=()=>{setMenu(false);$('help').hidden=false;document.body.style.overflow='hidden';$('helpX').focus()};
-const closeHelp=()=>{$('help').hidden=true;document.body.style.overflow=''};
+const stopVid=()=>{const v=$('helpVid');if(v&&!v.paused)v.pause()};
+const closeHelp=()=>{stopVid();$('help').hidden=true;document.body.style.overflow=''};
 $('m-help').onclick=openHelp;$('helpX').onclick=closeHelp;$('helpOk').onclick=closeHelp;
 $('help').addEventListener('click',e=>{if(e.target.id==='help')closeHelp()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('help').hidden)closeHelp()});
