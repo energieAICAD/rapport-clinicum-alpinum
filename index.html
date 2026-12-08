@@ -500,6 +500,12 @@ body,.top,.page,li,.sbox,.menu{transition:background-color .3s,color .3s}
 .rchip button{min-height:0;width:24px;height:24px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--off);box-shadow:none;font-size:16px;line-height:1}
 .rlab{font-size:13px;color:var(--mute)}
 .rnone{font-style:normal;color:var(--mute);font-size:13px}
+.rbox{display:grid;gap:10px;padding:12px;border-radius:12px;border:1px dashed var(--line);margin-top:4px}
+.rbox>b{font:600 14px Inter,sans-serif}
+.rprev{margin:0;padding:8px 12px;border-radius:10px;background:var(--offbg);color:var(--off);font-size:14px;font-weight:600;line-height:1.35}
+.rprev::before{content:'Vorschau: ';font-weight:400;opacity:.8}
+.rprev.err{background:#fbe9e4;color:#8a2f1c}
+.rbox .radd-go{justify-self:start}
 .radd{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}
 .rf{display:grid;gap:3px}
 .rf>span{font-size:12px;color:var(--mute)}
@@ -859,10 +865,33 @@ const ruleTxt=r=>{const W=DAYNAME[+r.wd]||'',ev=+r.every||1,bis=r.until?' bis '+
     case 'mon':return (ev>1?'alle '+ev+' Monate':'monatlich')+' am '+(+r.n>0?ORD[+r.n-1]:'letzten')+' '+W+bis;
     case 'yr':return 'jährlich am '+r.d+'. '+MONN[+r.m-1]+bis;
   }return ''};
+function buildRule(i){const ds=$('rd'+i).value,t=$('rt'+i).value,bis=$('rb'+i).value||undefined;if(!ds)return {err:'Bitte zuerst einen Tag wählen'};
+  const d=pd(ds),wd=d.getDay(),n=Math.ceil(d.getDate()/7);let rr;
+  if(t==='once')rr={t:'date',date:ds};
+  else if(t==='daily')rr={t:'daily',start:ds};
+  else if(t==='wk')rr={t:'wk',wd,every:1,start:ds};
+  else if(t==='mon')rr={t:'mon',wd,n:Math.min(n,5)===5?-1:n,every:1,start:ds};
+  else if(t==='monlast')rr={t:'mon',wd,n:-1,every:1,start:ds};
+  else if(t==='yr')rr={t:'yr',m:d.getMonth()+1,d:d.getDate(),start:ds};
+  else if(t==='wkd')rr={t:'wkd',start:ds};
+  else{const ev=Math.max(1,Math.min(12,+$('re'+i).value||1));rr=$('ru'+i).value==='wk'?{t:'wk',wd,every:ev,start:ds}:{t:'mon',wd,n:Math.min(n,5)===5?-1:n,every:ev,start:ds}}
+  if(bis&&t!=='once'){if(bis<ds)return {err:'«Bis wann» liegt vor dem ersten Tag'};rr.until=bis}
+  return {rr}}
+// Vorschau als ganzer Satz
+function rulePrev(name,r){const f=s=>{const d=pd(s);return d.getDate()+'.'+(d.getMonth()+1)+'.'+d.getFullYear()};const W=DAYNAME[+r.wd]||'',ev=+r.every||1,ab=r.start?', ab '+f(r.start):'',bis=r.until?' bis '+f(r.until):'';
+  const dn=s=>DAYNAME[pd(s).getDay()];let x='';
+  switch(r.t){
+    case 'date':return name+' ist am '+dn(r.date)+', '+f(r.date)+' frei.';
+    case 'daily':x='jeden Tag';break;
+    case 'wkd':x='jeden Werktag (Mo–Fr)';break;
+    case 'wk':x=ev>1?'alle '+ev+' Wochen am '+W:'jeden '+W;break;
+    case 'mon':{const o=+r.n>0?ORD[+r.n-1]:'letzten';x=ev>1?'alle '+ev+' Monate am '+o+' '+W:'jeden '+o+' '+W+' im Monat';break}
+    case 'yr':x='jedes Jahr am '+r.d+'. '+MONN[+r.m-1];break}
+  return name+' ist '+x+' frei'+ab+(bis||(r.t==='yr'?'':', unbefristet'))+'.'}
 function recurOpts(ds){if(!ds)return [['once','Einmalig']];const d=pd(ds),W=DAYNAME[d.getDay()],n=Math.ceil(d.getDate()/7),dim=new Date(d.getFullYear(),d.getMonth()+1,0).getDate(),last=d.getDate()+7>dim;
-  const o=[['once','Einmalig'],['daily','Täglich'],['wk','Wöchentlich am '+W],['mon','Monatlich am '+(n>=5?'letzten':ORD[n-1])+' '+W]];
-  if(last&&n<5)o.push(['monlast','Monatlich am letzten '+W]);
-  o.push(['yr','Jährlich am '+d.getDate()+'. '+MONN[d.getMonth()]],['wkd','Jeden Montag bis Freitag'],['custom','Benutzerdefiniert …']);return o}
+  const o=[['once','Nein, nur an diesem Tag'],['wk','Ja, jeden '+W],['mon','Ja, jeden '+(n>=5?'letzten':ORD[n-1])+' '+W+' im Monat']];
+  if(last&&n<5)o.push(['monlast','Ja, jeden letzten '+W+' im Monat']);
+  o.push(['yr','Ja, jedes Jahr am '+d.getDate()+'. '+MONN[d.getMonth()]],['daily','Ja, jeden Tag'],['wkd','Ja, jeden Werktag (Mo–Fr)'],['custom','Ja, anders …']);return o}
 function why(p){
   const t=today(),wd=new Date().getDay();
   if(S.absent&&S.absent.date===t&&S.absent.ids.includes(p.id))return 'heute weg';
@@ -958,14 +987,18 @@ function render(){queueWidget();
       <div class="vac"><span>Name:</span><input type="text" id="n${i}" value="${esc(p.name)}" data-a="name" data-i="${i}" style="width:min(220px,100%)"></div>
       <div class="days"><span>Freie Tage:</span>${DAYS.map(([d,l])=>`<button type="button" class="${(p.off||[]).includes(d)?'on':''}" data-a="day" data-d="${d}" data-i="${i}">${l}</button>`).join('')}</div>
       <div class="vac"><span>Ferien:</span>${vacs(p).filter(v=>v.to>=today()).map(v=>`<span class="rchip">${esc(fmt(v.from)+' – '+fmt(v.to))}</span>`).join('')||'<em class="rnone">keine</em>'}<button type="button" class="sm" data-a="fer" data-i="${i}">Ferien planen</button></div>
-      <div class="rules"><span>Besondere freie Tage:</span>
-        ${(p.rules||[]).filter(Boolean).map((r,k)=>`<span class="rchip">${esc(ruleTxt(r))}<button type="button" data-a="rdel" data-k="${k}" data-i="${i}" aria-label="Entfernen">×</button></span>`).join('')||'<em class="rnone">keine</em>'}
-        <div class="radd">
-          <label class="rf"><span>Datum</span><input type="date" id="rd${i}" data-rd="${i}" value="${today()}"></label>
-          <label class="rf"><span>Wiederholung</span><select id="rt${i}" data-rt="${i}">${recurOpts(today()).map(([v,l])=>`<option value="${v}">${esc(l)}</option>`).join('')}</select></label>
-          <span class="rcus" id="rc${i}" hidden>alle <input type="number" id="re${i}" min="1" max="12" value="2" style="width:64px"> <select id="ru${i}"><option value="wk">Wochen</option><option value="mon">Monate</option></select></span>
-          <label class="rf" id="rbl${i}" hidden><span>bis (optional)</span><input type="date" id="rb${i}"></label>
-          <button type="button" class="sm" data-a="radd" data-i="${i}">Hinzufügen</button>
+      <div class="rules"><span>Besondere freie Tage (einzelne Tage oder Ausnahmen):</span>
+        ${(p.rules||[]).filter(Boolean).map((r,k)=>`<span class="rchip">${esc(rulePrev('',r).replace(/^ ist /,'').replace(/\.$/,''))}<button type="button" data-a="rdel" data-k="${k}" data-i="${i}" aria-label="Entfernen">×</button></span>`).join('')||'<em class="rnone">keine</em>'}
+        <div class="rbox">
+          <b>Freien Tag hinzufügen</b>
+          <div class="radd">
+            <label class="rf"><span id="rdl${i}">An welchem Tag?</span><input type="date" id="rd${i}" data-rd="${i}" value="${today()}"></label>
+            <label class="rf"><span>Wiederholen?</span><select id="rt${i}" data-rt="${i}">${recurOpts(today()).map(([v,l])=>`<option value="${v}">${esc(l)}</option>`).join('')}</select></label>
+            <span class="rcus" id="rc${i}" hidden>alle <input type="number" id="re${i}" min="1" max="12" value="2" data-rp="${i}" style="width:64px"> <select id="ru${i}" data-rp="${i}"><option value="wk">Wochen</option><option value="mon">Monate</option></select></span>
+            <label class="rf" id="rbl${i}" hidden><span>Bis wann? (leer = unbefristet)</span><input type="date" id="rb${i}" data-rp="${i}"></label>
+          </div>
+          <p class="rprev" id="rp${i}">${esc(rulePrev(p.name,{t:'date',date:today()}))}</p>
+          <button type="button" class="sm radd-go" data-a="radd" data-i="${i}">Hinzufügen</button>
         </div>
       </div>
     </div>`:'';
@@ -1460,7 +1493,10 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('stat').hidden)c
 
 document.addEventListener('change',e=>{const el=e.target;if(!el.dataset)return;
   if(el.dataset.rd!=null){const i=el.dataset.rd,sel=$('rt'+i),cur=sel.value;sel.innerHTML=recurOpts(el.value).map(([v,l])=>`<option value="${v}">${esc(l)}</option>`).join('');if([...sel.options].some(o=>o.value===cur))sel.value=cur;sel.dispatchEvent(new Event('change',{bubbles:true}))}
-  if(el.dataset.rt!=null){const i=el.dataset.rt,t=el.value;$('rc'+i).hidden=t!=='custom';$('rbl'+i).hidden=t==='once'}});
+  if(el.dataset.rt!=null){const i=el.dataset.rt,t=el.value;$('rc'+i).hidden=t!=='custom';$('rbl'+i).hidden=t==='once';$('rdl'+i).textContent=t==='once'?'An welchem Tag?':'Erster freier Tag'}
+  const k=el.dataset.rd??el.dataset.rt??el.dataset.rp;if(k!=null)updRulePrev(k)});
+document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.rp;if(k!=null)updRulePrev(k)});
+function updRulePrev(i){const el=$('rp'+i),p=S.order[+i];if(!el||!p)return;const r=buildRule(i);el.textContent=r.err||rulePrev(p.name,r.rr);el.classList.toggle('err',!!r.err)}
 
 const openHelp=()=>{setMenu(false);$('help').hidden=false;document.body.style.overflow='hidden';$('helpX').focus()};
 const closeHelp=()=>{$('help').hidden=true;document.body.style.overflow=''};
@@ -1486,18 +1522,8 @@ const listClick=e=>{
   else if(a==='day'){const d=+b.dataset.d,f=p.off||[];p.off=f.includes(d)?f.filter(x=>x!==d):f.concat(d).sort()}
   else if(a==='fer'){closeMgr();openFer(p.id);return}
   else if(a==='rdel'){p.rules=(p.rules||[]).filter(Boolean);p.rules.splice(+b.dataset.k,1)}
-  else if(a==='radd'){const ds=$('rd'+i).value,t=$('rt'+i).value,bis=$('rb'+i).value||undefined;if(!ds){toast('Bitte zuerst ein Datum wählen');return}
-    const d=pd(ds),wd=d.getDay(),n=Math.ceil(d.getDate()/7);let rr;
-    if(t==='once')rr={t:'date',date:ds};
-    else if(t==='daily')rr={t:'daily',start:ds};
-    else if(t==='wk')rr={t:'wk',wd,every:1,start:ds};
-    else if(t==='mon')rr={t:'mon',wd,n:Math.min(n,5)===5?-1:n,every:1,start:ds};
-    else if(t==='monlast')rr={t:'mon',wd,n:-1,every:1,start:ds};
-    else if(t==='yr')rr={t:'yr',m:d.getMonth()+1,d:d.getDate(),start:ds};
-    else if(t==='wkd')rr={t:'wkd',start:ds};
-    else{const ev=Math.max(1,Math.min(12,+$('re'+i).value||1));rr=$('ru'+i).value==='wk'?{t:'wk',wd,every:ev,start:ds}:{t:'mon',wd,n:Math.min(n,5)===5?-1:n,every:ev,start:ds}}
-    if(bis&&t!=='once'){if(bis<ds){toast('«bis» liegt vor dem Datum');return}rr.until=bis}
-    p.rules=(p.rules||[]).filter(Boolean).concat(rr);toast(p.name+': '+ruleTxt(rr))}
+  else if(a==='radd'){const r=buildRule(i);if(r.err){toast(r.err);return}
+    p.rules=(p.rules||[]).filter(Boolean).concat(r.rr);toast(rulePrev(p.name,r.rr))}
   else if(a==='up'&&i>0)[o[i-1],o[i]]=[o[i],o[i-1]];
   else if(a==='dn'&&i<o.length-1)[o[i+1],o[i]]=[o[i],o[i+1]];
   else if(a==='rm'){if(b.dataset.sure){o.splice(i,1)}else{b.dataset.sure=1;b.classList.add('sure');b.textContent='Löschen?';return}}
