@@ -508,6 +508,12 @@ body,.top,.page,li,.sbox,.menu{transition:background-color .3s,color .3s}
 .rbox>b{font:600 14px Inter,sans-serif}
 .rprev{margin:0;padding:8px 12px;border-radius:10px;background:var(--offbg);color:var(--off);font-size:14px;font-weight:600;line-height:1.35}
 .rprev::before{content:'Vorschau: ';font-weight:400;opacity:.8}
+.rprev.noval{box-shadow:none;background:transparent;color:var(--mute);font-weight:400;padding:0 2px}
+.rprev.noval::before{content:none}
+.rdw{position:relative;display:inline-block;font-style:normal;justify-self:start}
+.rdw.noval input{color:transparent}
+.rdw.noval input::-webkit-datetime-edit{color:transparent}
+.rdw.noval::after{content:'Datum wählen';position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--mute);pointer-events:none;font-size:15px}
 .rprev.err{background:#fbe9e4;color:#8a2f1c}
 .rbox .radd-go{justify-self:start}
 .radd{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}
@@ -892,7 +898,7 @@ function rulePrev(name,r){const f=s=>{const d=pd(s);return d.getDate()+'.'+(d.ge
     case 'mon':{const o=+r.n>0?ORD[+r.n-1]:'letzten';x=ev>1?'alle '+ev+' Monate am '+o+' '+W:'jeden '+o+' '+W+' im Monat';break}
     case 'yr':x='jedes Jahr am '+r.d+'. '+MONN[+r.m-1];break}
   return name+' ist '+x+' frei'+ab+(bis||(r.t==='yr'?'':', unbefristet'))+'.'}
-function recurOpts(ds){if(!ds)return [['once','Einmalig']];const d=pd(ds),W=DAYNAME[d.getDay()],n=Math.ceil(d.getDate()/7),dim=new Date(d.getFullYear(),d.getMonth()+1,0).getDate(),last=d.getDate()+7>dim;
+function recurOpts(ds){if(!ds)return [['once','Nein, nur an diesem Tag']];const d=pd(ds),W=DAYNAME[d.getDay()],n=Math.ceil(d.getDate()/7),dim=new Date(d.getFullYear(),d.getMonth()+1,0).getDate(),last=d.getDate()+7>dim;
   const o=[['once','Nein, nur an diesem Tag'],['wk','Ja, jeden '+W],['mon','Ja, jeden '+(n>=5?'letzten':ORD[n-1])+' '+W+' im Monat']];
   if(last&&n<5)o.push(['monlast','Ja, jeden letzten '+W+' im Monat']);
   o.push(['yr','Ja, jedes Jahr am '+d.getDate()+'. '+MONN[d.getMonth()]],['daily','Ja, jeden Tag'],['wkd','Ja, jeden Werktag (Mo–Fr)'],['custom','Ja, anders …']);return o}
@@ -998,12 +1004,12 @@ function render(){queueWidget();
         <div class="rbox">
           <b>Ausnahme hinzufügen</b>
           <div class="radd">
-            <label class="rf"><span id="rdl${i}">An welchem Tag?</span><input type="date" id="rd${i}" data-rd="${i}" value="${today()}"></label>
-            <label class="rf"><span>Wiederholen?</span><select id="rt${i}" data-rt="${i}">${recurOpts(today()).map(([v,l])=>`<option value="${v}">${esc(l)}</option>`).join('')}</select></label>
+            <label class="rf"><span id="rdl${i}">An welchem Tag?</span><i class="rdw noval" id="rdw${i}"><input type="date" id="rd${i}" data-rd="${i}" value=""></i></label>
+            <label class="rf"><span>Wiederholen?</span><select id="rt${i}" data-rt="${i}">${recurOpts('').map(([v,l])=>`<option value="${v}">${esc(l)}</option>`).join('')}</select></label>
             <span class="rcus" id="rc${i}" hidden>alle <input type="number" id="re${i}" min="1" max="12" value="2" data-rp="${i}" style="width:64px"> <select id="ru${i}" data-rp="${i}"><option value="wk">Wochen</option><option value="mon">Monate</option></select></span>
             <label class="rf" id="rbl${i}" hidden><span>Bis wann? (leer = unbefristet)</span><input type="date" id="rb${i}" data-rp="${i}"></label>
           </div>
-          <p class="rprev" id="rp${i}">${esc(rulePrev(p.name,{t:'date',date:today()}))}</p>
+          <p class="rprev noval" id="rp${i}">Zuerst oben einen Tag wählen.</p>
           <button type="button" class="sm radd-go" data-a="radd" data-i="${i}">Hinzufügen</button>
         </div>
       </div></section>
@@ -1502,7 +1508,9 @@ document.addEventListener('change',e=>{const el=e.target;if(!el.dataset)return;
   if(el.dataset.rt!=null){const i=el.dataset.rt,t=el.value;$('rc'+i).hidden=t!=='custom';$('rbl'+i).hidden=t==='once';$('rdl'+i).textContent=t==='once'?'An welchem Tag?':'Erster freier Tag'}
   const k=el.dataset.rd??el.dataset.rt??el.dataset.rp;if(k!=null)updRulePrev(k)});
 document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.rp;if(k!=null)updRulePrev(k)});
-function updRulePrev(i){const el=$('rp'+i),p=S.order[+i];if(!el||!p)return;const r=buildRule(i);el.textContent=r.err||rulePrev(p.name,r.rr);el.classList.toggle('err',!!r.err)}
+function updRulePrev(i){const el=$('rp'+i),p=S.order[+i];if(!el||!p)return;const has=!!$('rd'+i).value;$('rdw'+i).classList.toggle('noval',!has);
+  if(!has){el.textContent='Zuerst oben einen Tag wählen.';el.className='rprev noval';return}
+  const r=buildRule(i);el.textContent=r.err||rulePrev(p.name,r.rr);el.className='rprev'+(r.err?' err':'')}
 
 const openHelp=()=>{setMenu(false);$('help').hidden=false;document.body.style.overflow='hidden';$('helpX').focus()};
 const closeHelp=()=>{$('help').hidden=true;document.body.style.overflow=''};
