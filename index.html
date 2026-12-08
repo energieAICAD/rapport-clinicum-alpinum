@@ -28,9 +28,9 @@
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
 .band{padding-block:clamp(20px,3vw,44px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));max-width:1240px;margin:0 auto}
-h1{font:400 17px/1.1 Jost,sans-serif;letter-spacing:.06em;text-transform:uppercase;margin:0;color:var(--mute);padding-left:14px;border-left:1px solid var(--line)}
+h1{display:flex;align-items:center;font:500 17px/1.1 Jost,sans-serif;letter-spacing:.06em;text-transform:uppercase;margin:0;color:var(--ink);padding-left:14px;border-left:1px solid var(--line)}
 .topwrap{position:sticky;top:0;z-index:20;padding:calc(env(safe-area-inset-top,0px) + 10px) max(5vw,16px,env(safe-area-inset-right,0px)) 0 max(5vw,16px,env(safe-area-inset-left,0px));max-width:1240px;margin:0 auto}
-.top{display:flex;align-items:center;gap:14px;background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:18px;padding:8px 8px 8px 16px;box-shadow:0 6px 20px -12px rgb(42 36 31/.35)}
+.top{display:flex;align-items:center;gap:14px;background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:8px 8px 8px 16px}
 .logo{height:40px;width:auto;max-width:46vw;display:block}
 .burger{margin-left:auto;width:48px;height:48px;padding:0;display:grid;place-items:center;border-radius:13px;border-color:transparent;background:transparent}
 .burger:hover,.burger[aria-expanded=true]{background:var(--surf);border-color:var(--line)}
@@ -170,7 +170,7 @@ button:disabled{box-shadow:none}
 .page .acts button.main{box-shadow:0 4px 14px -4px rgb(0 0 0/.45)}
 .page .acts button.main:hover{box-shadow:0 8px 22px -6px rgb(0 0 0/.55)}
 .page .wd{box-shadow:0 4px 12px -6px rgb(0 0 0/.5)}
-.top{box-shadow:var(--sh-2)}
+.top{box-shadow:none}
 .menu{box-shadow:var(--sh-3)}
 .rdays,.empty{box-shadow:var(--sh-1)}
 ol.editing li{box-shadow:var(--sh-2)}
