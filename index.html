@@ -394,7 +394,7 @@ body,.top,.page,li,.sbox,.menu{transition:background-color .3s,color .3s}
 @media(max-width:520px){.foot{gap:10px}.fsend{gap:8px;min-width:0}.fmt{width:34px}.fsend b{font-size:13px}.fsend span{font-size:11px}}
 .fsend{align-items:flex-end}
 .fsend span{display:block;line-height:16px}
-.fdev{margin-left:auto;line-height:16px!important;font-size:11px;line-height:1.5;letter-spacing:.04em;opacity:.7;white-space:nowrap;text-align:right}
+.fdev{margin-left:auto;line-height:11px!important;font-size:8px;line-height:1.4;letter-spacing:.04em;opacity:.4;white-space:nowrap;text-align:right}
 #fdevT,#fver{display:inline-block;white-space:nowrap}
 #fver{font-size:10px;letter-spacing:0;opacity:.85}
 
@@ -748,6 +748,21 @@ if (!data || !data.list) { try { data = JSON.parse(fm.readString(cache)); } catc
 const big = config.widgetFamily === "medium" || config.widgetFamily === "large";
 const w = new ListWidget();
 w.backgroundColor = BG; w.setPadding(14, 16, 14, 16); w.url = APP;
+// Hintergrund: dasselbe Tagesbild wie in der App, abgedunkelt für gute Lesbarkeit
+try {
+  const n = new Date(), day = Math.floor((n - new Date(n.getFullYear(), 0, 0)) / 864e5), nr = day % 6 + 1;
+  const ip = fm.joinPath(fm.documentsDirectory(), "rapport-bg" + nr + ".jpg");
+  let img = null;
+  try { img = await new Request(APP + "img/bg" + nr + ".jpg").loadImage(); fm.writeImage(ip, img); } catch (e) { if (fm.fileExists(ip)) img = fm.readImage(ip); }
+  if (img) {
+    const W = big ? 1100 : 520, H = 520, dc = new DrawContext();
+    dc.size = new Size(W, H); dc.opaque = true; dc.respectScreenScale = false;
+    const r = Math.max(W / img.size.width, H / img.size.height), iw = img.size.width * r, ih = img.size.height * r;
+    dc.drawImageInRect(img, new Rect((W - iw) / 2, (H - ih) / 2, iw, ih));
+    for (let i = 0; i < 12; i++) { dc.setFillColor(new Color("#15120f", 0.50 + i * 0.022)); dc.fillRect(new Rect(0, H * i / 12, W, H / 12 + 1)); }
+    w.backgroundImage = dc.getImage();
+  }
+} catch (e) {}
 w.refreshAfterDate = new Date(Date.now() + 30 * 60 * 1000);
 const add = (txt, font, col, lines) => { const t = w.addText(txt); t.font = font; t.textColor = col; t.lineLimit = lines || 1; t.minimumScaleFactor = 0.6; return t; };
 add("RAPPORT", Font.semiboldSystemFont(11), ACC);
@@ -772,7 +787,7 @@ Script.complete();
 <script>
 {
 const $=id=>document.getElementById(id);
-{const fit=()=>{const a=document.getElementById('fdevT'),b=document.getElementById('fver');if(!a||!b)return;b.style.fontSize='10px';const wa=a.getBoundingClientRect().width,wb=b.getBoundingClientRect().width;if(wa&&wb)b.style.fontSize=(10*wa/wb).toFixed(2)+'px'};(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(fit);setTimeout(fit,300);addEventListener('resize',fit)}
+{const fit=()=>{const a=document.getElementById('fdevT'),b=document.getElementById('fver');if(!a||!b)return;b.style.fontSize='8px';const wa=a.getBoundingClientRect().width,wb=b.getBoundingClientRect().width;if(wa&&wb)b.style.fontSize=(8*wa/wb).toFixed(2)+'px'};(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(fit);setTimeout(fit,300);addEventListener('resize',fit)}
 {
   const KEY='rapport-theme',root=document.documentElement;
   const sys=()=>matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
