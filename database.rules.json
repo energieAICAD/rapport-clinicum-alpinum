@@ -34,6 +34,19 @@
               },
               "$other": {
                 ".validate": "newData.isBoolean() || newData.isNumber() || (newData.isString() && newData.val().length <= 100)"
+              },
+              "vac": {
+                "$v": {
+                  "from": {
+                    ".validate": "newData.isString() && newData.val().length <= 10"
+                  },
+                  "to": {
+                    ".validate": "newData.isString() && newData.val().length <= 10"
+                  },
+                  "$other": {
+                    ".validate": false
+                  }
+                }
               }
             }
           },

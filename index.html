@@ -451,6 +451,43 @@ body,.top,.page,li,.sbox,.menu{transition:background-color .3s,color .3s}
 .ferlist .fi em.now{background:#c29a4f;color:#fff}
 .ferlist .fnone{color:var(--mute);font-size:14px;padding:4px 2px}
 .ferscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.fadd{display:grid;gap:8px;padding:12px 14px;margin:0 0 14px;border-radius:14px;background:var(--surf)}
+.fadd b{font:500 16px Jost,sans-serif}
+.fadd .radd .bbtn{min-height:40px}
+.fbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 4px}
+.fbar .ferseg{margin:0}
+.fnav{display:flex;align-items:center;gap:4px}
+.fnav .cnav{width:38px;height:38px}
+.ftoday{min-height:34px;padding:4px 12px;border-radius:999px;font:600 13px Inter,sans-serif}
+.flab{font:500 17px Jost,sans-serif;margin:10px 2px 8px}
+.ferlist .fi button{min-height:0;width:30px;height:30px;padding:0;border-radius:50%;font-size:18px;line-height:1;flex:none}
+.ferlist .fi button.sure{width:auto;padding:0 10px;font-size:12px;background:#c4553a;color:#fff;border-color:#c4553a}
+.ferlist .fi .fd{color:var(--mute);font-size:12px}
+.fcal{border-collapse:separate;border-spacing:2px;font-size:12px}
+.fcal th{font:600 11px Inter,sans-serif;color:var(--mute);text-align:center;padding:1px;line-height:1.15;white-space:nowrap}
+.fcal th.stn{position:sticky;left:0;z-index:1;background:var(--bg);text-align:left;padding-right:4px}
+.fcal td{height:30px;min-width:12px;border-radius:5px;background:var(--surf);text-align:center;padding:0;color:var(--mute);font:600 11px Inter,sans-serif}
+.fcal.fw td{min-width:40px;height:38px;border-radius:9px}
+.fcal td.wk,.fcal th.wk{background:color-mix(in srgb,var(--surf) 45%,transparent)}
+.fcal th.hd,.fcal td.hd{background:color-mix(in srgb,#9a4a32 22%,transparent)}
+.fcal th.td{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.fcal td.v{background:#c29a4f;color:#fff}
+.fcal.fw td.v svg{width:16px;height:16px;vertical-align:middle}
+.fcal tr.fsum td{background:transparent;box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);height:24px}
+.fcal tr.fsum td.fk{background:#c4553a;color:#fff;box-shadow:none}
+.fcal tr.fsum td.na{box-shadow:none}
+.fcal tr.fsum th{font:600 11px Inter,sans-serif;color:var(--ink)}
+.fcal.fy td{min-width:26px;height:26px;position:relative;overflow:hidden;cursor:pointer}
+.fcal.fy td i{position:absolute;top:0;bottom:0;background:#c29a4f}
+.fcal.fy th.mth{cursor:pointer}
+.fcal.fy th.mth.td,.fcal.fy td.td{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.fcal.fw,.fcal.fy{width:100%;table-layout:fixed}
+.fcal.fw th.stn,.fcal.fy th.stn{width:44px;position:static;padding:0 4px 0 0}
+.fcal.fw td,.fcal.fy td{min-width:0}
+.fcal.fy th{font-size:10px;letter-spacing:-.02em}
+@media(min-width:521px){.fcal.fw th.stn,.fcal.fy th.stn{width:120px}.fcal.fy th{font-size:11px}}
+.ferleg .lg-a{background:transparent;box-shadow:inset 0 0 0 1px var(--line)}
+.ferleg .lg-h{background:color-mix(in srgb,#9a4a32 22%,transparent);box-shadow:inset 0 0 0 1px var(--line)}
 .ftab th.fwk{font:600 12px Inter,sans-serif;line-height:1.2;white-space:nowrap;padding:2px 4px}
 .ftab th.fwk small{display:block;font-weight:400;color:var(--mute)}
 .ftab th.stn{position:sticky;left:0;z-index:1;background:var(--bg,#fff);padding-right:6px}
@@ -513,7 +550,7 @@ ol.editing li.open .tog{background:var(--blue);color:var(--blueink);border-color
     <hr>
     <button id="m-cal"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><circle cx="8.5" cy="14" r="1"/><circle cx="12" cy="14" r="1"/><circle cx="15.5" cy="14" r="1"/></svg><span>Monatsübersicht</span></button>
     <button id="m-stat"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg><span>Wochentags-Statistik</span></button>
-    <button id="m-fer"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>Ferienübersicht</button>
+    <button id="m-fer"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>Ferienplanung</button>
     <button id="m-ics"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4M12 12.5v5M9.5 15l2.5 2.5 2.5-2.5"/></svg><span>In Kalender übernehmen</span></button>
     <button id="m-bak"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11M7.5 9.5L12 14l4.5-4.5"/><path d="M4 15v3a2 2 0 002 2h12a2 2 0 002-2v-3"/></svg><span>Sicherung</span></button>
     <button id="m-team" hidden><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 0113.7-5.6M20 12a8 8 0 01-13.7 5.6"/><path d="M18 3v4h-4M6 21v-4h4"/></svg><span>Team-Verbindung</span></button>
@@ -573,7 +610,7 @@ ol.editing li.open .tog{background:var(--blue);color:var(--blueink);border-color
       <li><b>Freie Tage zählen.</b> Freie Wochentage, besondere freie Tage, Ferien und Feiertage in Liechtenstein werden automatisch berücksichtigt.</li>
       <li><b>Wer fehlt, rückt nach.</b> Bei der heutigen Person auf «Weg» tippen: Jemand anderes übernimmt heute, die abgemeldete Person bekommt den nächsten möglichen Tag.</li>
       <li><b>Nach dem Rapport</b> auf den runden Haken tippen. Das wird in der Monatsübersicht und in der Statistik gespeichert. Vergisst es jemand, speichert die App es 30 Minuten nach Rapport-Ende selbst, sobald sie auf einem Gerät offen ist (abschaltbar unter Rapport-Tage).</li>
-      <li><b>Ferienübersicht</b> (Menü): Wer in den nächsten 10 Wochen fehlt und in welchen Wochen es knapp wird.</li>
+      <li><b>Ferienplanung</b> (Menü): Jede Person trägt ihre Ferien selbst ein, auch mehrere. Umschalten zwischen Woche, Monat und Jahr. Rot heisst: An diesem Rapport-Tag ist niemand verfügbar.</li>
       <li><b>Widget:</b> Unter Team-Verbindung steht, wie man es auf dem iPhone einrichtet.</li>
       <li><b>Tauschen:</b> Auf die Pfeile neben dem Haken tippen (oder direkt einen Tag in der Wochenvorschau), dann den zweiten Tag antippen. Die beiden tauschen nur diese Termine, die faire Reihenfolge danach bleibt gleich. Rückgängig ist möglich. Zum Blättern nach links wischen.</li>
       <li><b>Für alle gleich.</b> Änderungen erscheinen sofort auf allen verbundenen Handys (grüner Punkt oben).</li>
@@ -592,11 +629,25 @@ ol.editing li.open .tog{background:var(--blue);color:var(--blueink);border-color
 </div>
 <div class="sheet" id="fer" hidden role="dialog" aria-modal="true" aria-labelledby="ferT">
   <div class="sbox sbox-m">
-    <div class="shead"><h2 id="ferT">Ferienübersicht</h2><button class="cnav cx" id="ferX" aria-label="Schliessen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <p class="rdsd">Wer in den nächsten 10 Wochen fehlt und wo es knapp wird. Ferien tragt ihr unter «Mitarbeitende verwalten» ein.</p>
+    <div class="shead"><h2 id="ferT">Ferienplanung</h2><button class="cnav cx" id="ferX" aria-label="Schliessen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <form class="fadd" id="fAdd">
+      <b>Ferien eintragen</b>
+      <div class="radd">
+        <label class="rf"><span>Wer</span><select id="fP"></select></label>
+        <label class="rf"><span>Von</span><input type="date" id="fF" required></label>
+        <label class="rf"><span>Bis</span><input type="date" id="fT"></label>
+        <button class="bbtn" type="submit">Eintragen</button>
+      </div>
+    </form>
+    <div class="fbar">
+      <div class="seg stseg ferseg" role="group" aria-label="Ansicht"><button type="button" data-v="w">Woche</button><button type="button" data-v="m">Monat</button><button type="button" data-v="y">Jahr</button></div>
+      <div class="fnav"><button class="cnav" id="fPrev" aria-label="Zurück"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button><button type="button" class="ftoday" id="fNow">Heute</button><button class="cnav" id="fNext" aria-label="Weiter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button></div>
+    </div>
+    <h3 class="flab" id="fLab"></h3>
+    <div class="scroll ferscroll" id="ferView"></div>
+    <p class="stleg ferleg"><span><i class="lg-v"></i>Ferien</span><span><i class="lg-h"></i>Feiertag / Wochenende</span><span><i class="lg-a"></i>✓ Anzahl verfügbar am Rapport</span><span><i class="lg-k"></i>niemand verfügbar</span></p>
+    <h3 class="flab">Eingetragene Ferien</h3>
     <div class="ferlist" id="ferList"></div>
-    <div class="scroll ferscroll"><table class="stab ftab" id="ferTab"></table></div>
-    <p class="stleg ferleg"><span><i class="lg-v"></i>Ferien</span><span><i class="lg-p"></i>teilweise Ferien</span><span><i class="lg-a"></i>Zahl = mögliche Rapport-Tage</span><span><i class="lg-k"></i>knapp</span></p>
   </div>
 </div>
 <div class="sheet" id="ics" hidden role="dialog" aria-modal="true" aria-labelledby="icsT">
@@ -829,19 +880,21 @@ function why(p){
   if(S.absent&&S.absent.date===t&&S.absent.ids.includes(p.id))return 'heute weg';
   if((p.off||[]).includes(wd))return 'freier Tag';
   if(ruleHit(p,new Date()))return 'freier Tag';
-  if(p.from&&p.to&&t>=p.from&&t<=p.to)return 'Ferien';
+  if(inVac(p,t))return 'Ferien';
   return '';
 }
 const PAL=['#7d8f68','#b9714f','#5b6b45','#c29a4f','#9a4a32','#8b7358','#6e8a86'];
 const colorOf=p=>{let h=0;for(const c of String(p.id))h=(h*31+c.charCodeAt(0))>>>0;return PAL[h%PAL.length]};
 const av=(p,sm)=>`<span class="av${sm?' s':''}" style="background:${colorOf(p)}" aria-hidden="true">${esc((p.name||'?').trim().charAt(0).toUpperCase())}</span>`;
 const ICON={'Ferien':'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1"/></svg>','freier Tag':'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="2" y="3" width="12" height="11" rx="2"/><path d="M2 6.5h12M5.5 1.5v3M10.5 1.5v3"/></svg>','heute weg':'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="8" cy="8" r="6"/><path d="M8 4.8V8l2.2 1.6"/></svg>'};
+const vacs=p=>(p.vac||[]).filter(v=>v&&v.from&&v.to);
+const inVac=(p,t)=>vacs(p).some(v=>t>=v.from&&t<=v.to);
 function whyOn(p,d,isToday){
   const t=iso(d),wd=d.getDay();
   if(isToday&&S.absent&&S.absent.date===t&&S.absent.ids.includes(p.id))return 'heute weg';
   if((p.off||[]).includes(wd))return 'freier Tag';
   if(ruleHit(p,d))return 'freier Tag';
-  if(p.from&&p.to&&t>=p.from&&t<=p.to)return 'Ferien';
+  if(inVac(p,t))return 'Ferien';
   return '';
 }
 // ---- Wochenplanung: jede Person einmal pro Woche, Wochentag wechselt
@@ -908,7 +961,7 @@ function render(){queueWidget();
   const build=(editing)=>(editing?S.order:viewOrder()).map((p)=>{const i=S.order.indexOf(p);
     const w=why(p),c=cur&&cur.id===p.id,manual=w==='heute weg';
     const offTxt=(p.off||[]).length?'frei am '+(p.off).map(d=>DAYNAME[d]).join(', '):'';
-    const vacTxt=p.from&&p.to&&p.to>=today()?'Ferien '+fmt(p.from)+' bis '+fmt(p.to):'';
+    const vacTxt=vacs(p).filter(v=>v.to>=today()).map(v=>'Ferien '+fmt(v.from)+' bis '+fmt(v.to)).join(' · ');
     const info=[offTxt,...(p.rules||[]).filter(Boolean).map(ruleTxt),vacTxt].filter(Boolean).join(' · ');
     const right=editing
       ?`<span class="btns"><button class="sm rm" data-a="rm" data-i="${i}" aria-label="${esc(p.name)} entfernen" title="Entfernen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12M9 7V4h6v3"/></svg></button><button class="sm tog" data-a="tog" data-i="${i}" aria-expanded="${OPEN.has(p.id)}" aria-label="${esc(p.name)} ${OPEN.has(p.id)?'zuklappen':'bearbeiten'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></span>`
@@ -916,7 +969,7 @@ function render(){queueWidget();
     const more=editing?`<div class="more">
       <div class="vac"><span>Name:</span><input type="text" id="n${i}" value="${esc(p.name)}" data-a="name" data-i="${i}" style="width:min(220px,100%)"></div>
       <div class="days"><span>Freie Tage:</span>${DAYS.map(([d,l])=>`<button type="button" class="${(p.off||[]).includes(d)?'on':''}" data-a="day" data-d="${d}" data-i="${i}">${l}</button>`).join('')}</div>
-      <div class="vac"><span>Ferien:</span><input type="date" id="f${i}" value="${esc(p.from||'')}" data-a="from" data-i="${i}"><em>bis</em><input type="date" id="t${i}" value="${esc(p.to||'')}" data-a="to" data-i="${i}">${p.from||p.to?`<button type="button" class="sm" data-a="clr" data-i="${i}">Löschen</button>`:''}</div>
+      <div class="vac"><span>Ferien:</span>${vacs(p).filter(v=>v.to>=today()).map(v=>`<span class="rchip">${esc(fmt(v.from)+' – '+fmt(v.to))}</span>`).join('')||'<em class="rnone">keine</em>'}<button type="button" class="sm" data-a="fer" data-i="${i}">Ferien planen</button></div>
       <div class="rules"><span>Besondere freie Tage:</span>
         ${(p.rules||[]).filter(Boolean).map((r,k)=>`<span class="rchip">${esc(ruleTxt(r))}<button type="button" data-a="rdel" data-k="${k}" data-i="${i}" aria-label="Entfernen">×</button></span>`).join('')||'<em class="rnone">keine</em>'}
         <div class="radd">
@@ -1135,7 +1188,11 @@ const FB='https://rapport-51209-default-rtdb.europe-west1.firebasedatabase.app';
 const TK='rapport-team';
 let team='',es=null,syncState='off',dirty=false;
 const syncOn=()=>mode!=='db'&&/^https:/.test(location.protocol)&&!!FB;
-const norm=d=>{d=d||{};d.order=Array.isArray(d.order)?d.order.filter(Boolean):Object.values(d.order||{});d.order.forEach(p=>{p.off=Array.isArray(p.off)?p.off:Object.values(p.off||{});if(p.rules&&!Array.isArray(p.rules))p.rules=Object.values(p.rules)});d.absent=d.absent||{date:'',ids:[]};d.absent.ids=Array.isArray(d.absent.ids)?d.absent.ids:Object.values(d.absent.ids||{});d.log=Array.isArray(d.log)?d.log.filter(Boolean):Object.values(d.log||{});if(d.days&&!Array.isArray(d.days))d.days=Object.values(d.days);return d};
+// Ferien: p.vac=[{from,to}] (früher nur p.from/p.to)
+function migVac(p){let v=Array.isArray(p.vac)?p.vac.filter(Boolean):Object.values(p.vac||{});
+  if(p.from&&p.to&&!v.some(x=>x.from===p.from&&x.to===p.to))v.push({from:p.from,to:p.to});
+  delete p.from;delete p.to;v=v.filter(x=>x&&x.from&&x.to).sort((a,b)=>a.from<b.from?-1:1);if(v.length)p.vac=v;else delete p.vac}
+const norm=d=>{d=d||{};d.order=Array.isArray(d.order)?d.order.filter(Boolean):Object.values(d.order||{});d.order.forEach(p=>{p.off=Array.isArray(p.off)?p.off:Object.values(p.off||{});if(p.rules&&!Array.isArray(p.rules))p.rules=Object.values(p.rules);migVac(p)});d.absent=d.absent||{date:'',ids:[]};d.absent.ids=Array.isArray(d.absent.ids)?d.absent.ids:Object.values(d.absent.ids||{});d.log=Array.isArray(d.log)?d.log.filter(Boolean):Object.values(d.log||{});if(d.days&&!Array.isArray(d.days))d.days=Object.values(d.days);return d};
 const turl=()=>FB+'/teams/'+encodeURIComponent(team)+'/state.json';
 const J=x=>JSON.stringify(x===undefined?null:x);
 // ---- Zusammenführen statt Überschreiben
@@ -1167,7 +1224,7 @@ function merge3(base,loc,rem){
 }
 // ---- Server
 const BK=TK+'-base',DK=TK+'-dirty';
-let base=null,etag=null,etagOk=true,syncing=false,syncAgain=false;
+let syncDenied=false,base=null,etag=null,etagOk=true,syncing=false,syncAgain=false;
 try{base=JSON.parse(localStorage.getItem(BK)||'null');dirty=localStorage.getItem(DK)==='1'}catch(e){}
 const keepSync=()=>{try{localStorage.setItem(BK,J(base));localStorage.setItem(DK,dirty?'1':'0')}catch(e){}};
 async function getRemote(){
@@ -1195,6 +1252,7 @@ async function sync(){
       catch(e){if(!guard||!navigator.onLine)throw e;etagOk=false;syncAgain=true;continue}   // Server lässt die Prüfung nicht zu: ohne weiter
       etag=null;
       if(r.status===412){syncAgain=true;continue}   // jemand anderes war schneller: nochmals lesen und zusammenführen
+      if(r.status===401||r.status===403){if(!syncDenied){syncDenied=true;toast('Speichern abgelehnt: Firebase-Regeln bitte aktualisieren')}throw r.status}
       if(!r.ok)throw r.status;
       base=JSON.parse(body);
       if(J(S)===mine){dirty=false;adopt(next)}
@@ -1323,29 +1381,67 @@ const SUN='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-wid
 const kw=d=>{const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const n=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-n);const y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return Math.ceil(((t-y)/864e5+1)/7)};
 const pdIso=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const dm=s=>{const d=pdIso(s);return d.getDate()+'.'+(d.getMonth()+1)+'.'};
-function renderFer(){
-  const t=today(),t0=pdIso(t),vacOn=(p,ds)=>p.from&&p.to&&ds>=p.from&&ds<=p.to;
-  // kommende Ferien
-  const up=S.order.filter(p=>p.from&&p.to&&p.to>=t).sort((a,b)=>a.from<b.from?-1:1);
-  $('ferList').innerHTML=up.length?up.map(p=>{const now=p.from<=t,dd=Math.round((pdIso(p.from)-t0)/864e5);
-    return `<div class="fi">${av(p,1)}<b>${esc(p.name)}</b><span>${dm(p.from)} – ${dm(p.to)}</span><em class="${now?'now':''}">${now?'in den Ferien':dd===1?'ab morgen':'in '+dd+' Tagen'}</em></div>`}).join(''):'<p class="fnone">Keine Ferien eingetragen.</p>';
-  // 10 Wochen
-  const W=[],m0=monday(new Date());
-  for(let w=0;w<10;w++){const mon=new Date(m0);mon.setDate(mon.getDate()+7*w);const days=[];
-    for(let k=0;k<7;k++){const d=new Date(mon);d.setDate(d.getDate()+k);if(d>=t0&&isActive(d,false))days.push(d)}
-    W.push({mon,days})}
-  const cell=(p,wk)=>{const n=wk.days.length;if(!n)return {c:'soff',h:'<span class="sx">–</span>',free:0,tt:'keine Rapport-Tage'};
-    const v=wk.days.filter(d=>vacOn(p,iso(d))).length,free=wk.days.filter(d=>!whyOn(p,d,false)).length;
-    if(v===n)return {c:'fv',h:SUN,free,tt:'Ferien'};
-    if(v)return {c:'fp',h:SUN,free,tt:'Ferien an '+v+' von '+n+' Rapport-Tagen, möglich: '+free};
-    return {c:free?'':'soff',h:free?String(free):'<span class="sx">–</span>',free,tt:free?'an '+free+' von '+n+' Rapport-Tagen möglich':'an keinem Rapport-Tag möglich'}};
-  const rows=S.order.map(p=>{const cs=W.map(wk=>cell(p,wk));return {p,cs}});
-  $('ferTab').innerHTML=`<thead><tr><th></th>${W.map(wk=>`<th class="fwk">KW ${kw(wk.mon)}<small>${wk.mon.getDate()}.${wk.mon.getMonth()+1}.</small></th>`).join('')}</tr></thead><tbody>${
-    rows.map(r=>`<tr><th class="stn">${av(r.p,1)}<span>${esc(r.p.name)}</span></th>${r.cs.map(c=>`<td class="${c.c}" title="${esc(c.tt)}">${c.h}</td>`).join('')}</tr>`).join('')
-  }<tr class="fsum"><th>Verfügbar</th>${W.map((wk,w)=>{const n=wk.days.length;if(!n)return '<td><span class="sx">–</span></td>';const a=rows.filter(r=>r.cs[w].free>0).length,k=a<n;
-    return `<td class="${k?'fk':''}" title="${a} Personen für ${n} Rapport-Tage${k?': knapp':''}">${a}/${n}</td>`}).join('')}</tr></tbody>`;
+let ferMode='m',ferRef=new Date();
+const MSH=['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
+const wdN=['So','Mo','Di','Mi','Do','Fr','Sa'];
+const workDays=(a,b)=>{let n=0;const d=pdIso(a),e=pdIso(b);while(d<=e){const w=d.getDay();if(w&&w<6&&!(holidays(d.getFullYear())[iso(d)]))n++;d.setDate(d.getDate()+1)}return n};
+function renderFerList(){
+  const t=today(),t0=pdIso(t),all=[];
+  S.order.forEach(p=>vacs(p).forEach(v=>{if(v.to>=t)all.push({p,v})}));
+  all.sort((a,b)=>a.v.from<b.v.from?-1:1);
+  $('ferList').innerHTML=all.length?all.map(({p,v})=>{const now=v.from<=t,dd=Math.round((pdIso(v.from)-t0)/864e5),wd=workDays(v.from,v.to);
+    return `<div class="fi">${av(p,1)}<div><b>${esc(p.name)}</b> <span>${dm(v.from)} – ${dm(v.to)}</span><div class="fd">${wd} Arbeitstag${wd===1?'':'e'}</div></div><em class="${now?'now':''}">${now?'läuft':dd===1?'ab morgen':'in '+dd+' T.'}</em><button type="button" class="ghostb" data-del="${esc(p.id)}|${v.from}|${v.to}" aria-label="Ferien von ${esc(p.name)} löschen">×</button></div>`}).join(''):'<p class="fnone">Noch keine Ferien eingetragen.</p>';
 }
-const openFer=()=>{setMenu(false);renderFer();$('fer').hidden=false;document.body.style.overflow='hidden';$('ferX').focus()};
+function renderFer(){
+  document.querySelectorAll('.ferseg button').forEach(b=>b.className=b.dataset.v===ferMode?'da':'');
+  const t=today(),R=ferRef,P=S.order;
+  const dayCls=d=>{const w=d.getDay(),h=holidays(d.getFullYear())[iso(d)];return (h?'hd':(!w||w===6)?'wk':'')+(iso(d)===t?' td':'')};
+  const avail=d=>P.filter(p=>!whyOn(p,d,false)).length;
+  let html='';
+  if(ferMode==='w'||ferMode==='m'){
+    let days=[];
+    if(ferMode==='w'){const m=monday(R);for(let k=0;k<7;k++){const d=new Date(m);d.setDate(d.getDate()+k);days.push(d)}
+      const e=days[6];$('fLab').textContent='KW '+kw(m)+' · '+m.getDate()+'. '+(m.getMonth()!==e.getMonth()?MSH[m.getMonth()]+' ':'')+'– '+e.getDate()+'. '+MSH[e.getMonth()]+' '+e.getFullYear()}
+    else{const y=R.getFullYear(),mo=R.getMonth(),n=new Date(y,mo+1,0).getDate();for(let k=1;k<=n;k++)days.push(new Date(y,mo,k));$('fLab').textContent=MONTHS[mo]+' '+y}
+    const W=ferMode==='w';
+    html=`<table class="fcal${W?' fw':''}"><thead><tr><th class="stn"></th>${days.map(d=>{const h=holidays(d.getFullYear())[iso(d)];return `<th class="${dayCls(d)}"${h?` title="${esc(h)}"`:''}>${wdN[d.getDay()]}${W?' ':'<br>'}${d.getDate()}${W?'.':''}</th>`}).join('')}</tr></thead><tbody>${
+      P.map(p=>`<tr><th class="stn">${av(p,1)}${W?`<span>${esc(p.name)}</span>`:''}</th>${days.map(d=>{const v=inVac(p,iso(d));return `<td class="${dayCls(d)}${v?' v':''}" title="${esc(p.name)}: ${d.getDate()}.${d.getMonth()+1}.${v?' Ferien':''}">${v&&W?SUN:''}</td>`}).join('')}</tr>`).join('')
+    }<tr class="fsum"><th class="stn" title="Verfügbar am Rapport">✓</th>${days.map(d=>{if(!isActive(d,false))return '<td class="na"></td>';const a=avail(d);return `<td class="${a?'':'fk'}" title="${a} verfügbar am Rapport">${a}</td>`}).join('')}</tr></tbody></table>`;
+  }else{
+    const y=R.getFullYear();$('fLab').textContent=String(y);const cm=new Date().getFullYear()===y?new Date().getMonth():-1;
+    html=`<table class="fcal fy"><thead><tr><th class="stn"></th>${MSH.map((m,k)=>`<th class="mth${k===cm?' td':''}" data-mo="${k}">${m}</th>`).join('')}</tr></thead><tbody>${
+      P.map(p=>`<tr><th class="stn">${av(p,1)}</th>${MSH.map((_,k)=>{const n=new Date(y,k+1,0).getDate(),a=iso(new Date(y,k,1)),b=iso(new Date(y,k,n));let seg='',cnt=0;
+        vacs(p).forEach(v=>{if(v.to<a||v.from>b)return;const f=v.from<a?1:pdIso(v.from).getDate(),e=v.to>b?n:pdIso(v.to).getDate();cnt+=e-f+1;seg+=`<i style="left:${((f-1)/n*100).toFixed(2)}%;width:${((e-f+1)/n*100).toFixed(2)}%"></i>`});
+        return `<td data-mo="${k}" class="${k===cm?'td':''}" title="${esc(p.name)}, ${MONTHS[k]}: ${cnt?cnt+' Ferientage':'keine Ferien'}">${seg}</td>`}).join('')}</tr>`).join('')
+    }</tbody></table>`;
+  }
+  $('ferView').innerHTML=html;
+  renderFerList();
+}
+function fillFerPerson(pid){const me=pid||(()=>{try{return localStorage.getItem('rapport-me')}catch(e){return ''}})();
+  $('fP').innerHTML=S.order.map(p=>`<option value="${esc(p.id)}"${p.id===me?' selected':''}>${esc(p.name)}</option>`).join('')}
+$('fAdd').addEventListener('submit',e=>{e.preventDefault();
+  const p=S.order.find(x=>x.id===$('fP').value);let f=$('fF').value,to=$('fT').value||f;if(!p||!f){toast('Bitte Person und Datum wählen');return}
+  if(to<f)[f,to]=[to,f];
+  // überlappende oder direkt anschliessende Ferien zusammenfassen
+  let v=vacs(p).slice(),nf=f,nt=to;const nb=s=>{const d=pdIso(s);d.setDate(d.getDate()+1);return iso(d)};
+  v=v.filter(x=>{if(x.to>=nf&&x.from<=nt||nb(x.to)===nf||nb(nt)===x.from){if(x.from<nf)nf=x.from;if(x.to>nt)nt=x.to;return false}return true});
+  v.push({from:nf,to:nt});p.vac=v.sort((a,b)=>a.from<b.from?-1:1);
+  try{localStorage.setItem('rapport-me',p.id)}catch(err){}
+  prev=null;save();ferRef=pdIso(nf);renderFer();$('fF').value='';$('fT').value='';
+  toast(p.name+': Ferien '+dm(nf)+' – '+dm(nt)+' eingetragen');
+});
+$('fF').addEventListener('change',()=>{if(!$('fT').value||$('fT').value<$('fF').value)$('fT').value=$('fF').value});
+$('fP').addEventListener('change',()=>{try{localStorage.setItem('rapport-me',$('fP').value)}catch(e){}});
+$('ferList').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;
+  if(!b.dataset.sure){b.dataset.sure=1;b.classList.add('sure');b.textContent='Löschen?';return}
+  const [id,f,to]=b.dataset.del.split('|'),p=S.order.find(x=>x.id===id);if(!p)return;
+  p.vac=vacs(p).filter(v=>!(v.from===f&&v.to===to));if(!p.vac.length)delete p.vac;save();renderFer();toast('Ferien gelöscht')});
+document.querySelector('.ferseg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ferMode=b.dataset.v;renderFer()});
+const ferStep=k=>{const d=new Date(ferRef);if(ferMode==='w')d.setDate(d.getDate()+7*k);else if(ferMode==='m'){d.setDate(1);d.setMonth(d.getMonth()+k)}else d.setFullYear(d.getFullYear()+k);ferRef=d;renderFer()};
+$('fPrev').onclick=()=>ferStep(-1);$('fNext').onclick=()=>ferStep(1);$('fNow').onclick=()=>{ferRef=new Date();renderFer()};
+$('ferView').addEventListener('click',e=>{if(ferMode!=='y')return;const c=e.target.closest('[data-mo]');if(!c)return;ferRef=new Date(ferRef.getFullYear(),+c.dataset.mo,1);ferMode='m';renderFer()});
+const openFer=pid=>{setMenu(false);fillFerPerson(typeof pid==='string'?pid:'');ferRef=new Date();renderFer();$('fer').hidden=false;document.body.style.overflow='hidden';$('ferX').focus()};
 const closeFer=()=>{$('fer').hidden=true;document.body.style.overflow=''};
 $('m-fer').onclick=openFer;$('ferX').onclick=closeFer;
 $('fer').addEventListener('click',e=>{if(e.target.id==='fer')closeFer()});
@@ -1400,7 +1496,7 @@ const listClick=e=>{
     const ids=S.absent.ids;S.absent.ids=ids.includes(p.id)?ids.filter(x=>x!==p.id):ids.concat(p.id);
   }
   else if(a==='day'){const d=+b.dataset.d,f=p.off||[];p.off=f.includes(d)?f.filter(x=>x!==d):f.concat(d).sort()}
-  else if(a==='clr'){delete p.from;delete p.to}
+  else if(a==='fer'){closeMgr();openFer(p.id);return}
   else if(a==='rdel'){p.rules=(p.rules||[]).filter(Boolean);p.rules.splice(+b.dataset.k,1)}
   else if(a==='radd'){const ds=$('rd'+i).value,t=$('rt'+i).value,bis=$('rb'+i).value||undefined;if(!ds){toast('Bitte zuerst ein Datum wählen');return}
     const d=pd(ds),wd=d.getDay(),n=Math.ceil(d.getDate()/7);let rr;
@@ -1424,7 +1520,6 @@ $('list').onclick=listClick;$('mlist').onclick=e=>{if(!e.target.closest('button,
 const listChange=e=>{
   const el=e.target;if(el.tagName!=='INPUT'||!el.dataset.a)return;
   const p=S.order[+el.dataset.i];if(el.dataset.a==='name'&&!el.value.trim()){el.value=p.name;return}p[el.dataset.a]=el.dataset.a==='name'?el.value.trim():el.value;
-  if(p.from&&p.to&&p.to<p.from)p.to=p.from;
   save();
 };
 $('list').addEventListener('change',listChange);$('mlist').addEventListener('change',listChange);
@@ -1439,7 +1534,7 @@ $('addf').addEventListener('submit',e=>{
 });
 
 function loadLocal(){
-  try{const r=JSON.parse(localStorage.getItem(LS)||'null');if(r&&Array.isArray(r.order))S=r}catch(e){}
+  try{const r=JSON.parse(localStorage.getItem(LS)||'null');if(r&&Array.isArray(r.order))S=norm(r)}catch(e){}
   if(!S.order.length)S.order=LOCAL_SEED.map(([n,d],k)=>({id:'p'+k,name:n,off:d}));
   mode='local';render();startSync();
 }
