@@ -14,6 +14,9 @@ Faire Reihenfolge für den Morgenrapport: Jede Person stellt einmal pro Woche vo
 - **Ohne Team-Verbindung:** Die Daten bleiben nur im Browser des jeweiligen Geräts.
 - **Sicherung:** Menü → Sicherung (Datei herunterladen, laden oder frühere Stände wiederherstellen).
 
+## Widget (iPhone)
+Menü → Team-Verbindung → «Widget für den Startbildschirm». Das Widget läuft über die Gratis-App Scriptable und liest eine kurze Vorschau, die die App bei jeder Änderung in die Team-Datenbank schreibt.
+
 ## Dateien
 - `index.html` – die ganze App
 - `img/` – Logo, Favicon und Hintergrundbilder (ein Bild pro Tag)
