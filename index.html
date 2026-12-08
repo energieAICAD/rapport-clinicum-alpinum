@@ -92,7 +92,11 @@ li.off .av{filter:grayscale(.6)}
 .btns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .sm{min-height:40px;padding:6px 11px;font-size:14px;white-space:nowrap}
 .sm.on{background:var(--offbg);color:var(--off);border-color:transparent}
-.more{margin:10px 0 4px 38px;display:grid;gap:10px;font-size:14px}
+.more{margin:10px 0 4px 38px;display:grid;gap:0;font-size:14px}
+.psec{display:grid;gap:8px;padding:12px 0;border-top:1px solid var(--line)}
+.psec:first-child{border-top:0;padding-top:2px}
+.psec h4{margin:0;font:600 13px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.psec .psub{margin:-4px 0 0;color:var(--mute);font-size:13px}
 .days{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .days button{min-height:40px;min-width:44px;padding:4px 8px;font-size:14px}
 .days button.on{background:var(--offbg);color:var(--off);border-color:transparent}
@@ -950,6 +954,7 @@ function forecast(N=5){return buildPlan(N)}
 const current=()=>{if(!isRapDay()||loggedToday())return null;const f=forecast(1)[0];return f&&f.isT?f.p:null};
 const viewOrder=()=>{const F=forecast(25),pos={};F.forEach((f,k)=>{if(f.p&&pos[f.p.id]==null)pos[f.p.id]=k});return S.order.slice().sort((a,b)=>(pos[a.id]??999)-(pos[b.id]??999))};
 
+var noFlip=false,noFlipUntil=Date.now()+5000;   // beim Start und bei Daten vom Server nichts verschieben/animieren
 function render(){queueWidget();
   if(calM&&!$('cal').hidden)renderCal();
   const cur=current();
@@ -984,13 +989,14 @@ function render(){queueWidget();
       ?`<span class="btns"><button class="sm rm" data-a="rm" data-i="${i}" aria-label="${esc(p.name)} entfernen" title="Entfernen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12M9 7V4h6v3"/></svg></button><button class="sm tog" data-a="tog" data-i="${i}" aria-expanded="${OPEN.has(p.id)}" aria-label="${esc(p.name)} ${OPEN.has(p.id)?'zuklappen':'bearbeiten'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></span>`
       :!(c||manual)?(w&&!manual?'':`<span class="seg lock" aria-hidden="true"><button class="da" disabled tabindex="-1">Da</button><button disabled tabindex="-1">Weg</button></span>`):`<span class="seg${w&&!manual?' lock':''}" role="group" aria-label="${esc(p.name)} heute"><button class="${w?'':'da'}" data-a="set" data-v="da" data-i="${i}" aria-pressed="${!w}" ${w&&!manual?'disabled':''}>Da</button><button class="${w?'weg':''}" data-a="set" data-v="weg" data-i="${i}" aria-pressed="${!!w}" ${w&&!manual?'disabled':''}>Weg</button></span>`;
     const more=editing?`<div class="more">
-      <div class="vac"><span>Name:</span><input type="text" id="n${i}" value="${esc(p.name)}" data-a="name" data-i="${i}" style="width:min(220px,100%)"></div>
-      <div class="days"><span>Freie Tage:</span>${DAYS.map(([d,l])=>`<button type="button" class="${(p.off||[]).includes(d)?'on':''}" data-a="day" data-d="${d}" data-i="${i}">${l}</button>`).join('')}</div>
-      <div class="vac"><span>Ferien:</span>${vacs(p).filter(v=>v.to>=today()).map(v=>`<span class="rchip">${esc(fmt(v.from)+' – '+fmt(v.to))}</span>`).join('')||'<em class="rnone">keine</em>'}<button type="button" class="sm" data-a="fer" data-i="${i}">Ferien planen</button></div>
-      <div class="rules"><span>Besondere freie Tage (einzelne Tage oder Ausnahmen):</span>
+      <section class="psec"><h4>Name</h4><div class="vac"><input type="text" id="n${i}" value="${esc(p.name)}" data-a="name" data-i="${i}" style="width:min(220px,100%)"></div></section>
+      <section class="psec"><h4>Freie Wochentage</h4><p class="psub">Jede Woche an diesen Tagen nie eingeplant.</p><div class="days">${DAYS.map(([d,l])=>`<button type="button" class="${(p.off||[]).includes(d)?'on':''}" data-a="day" data-d="${d}" data-i="${i}">${l}</button>`).join('')}</div></section>
+      <section class="psec"><h4>Ferien</h4><p class="psub">Mehrere Tage am Stück weg. Eingetragen wird in der Ferienplanung.</p><div class="vac">${vacs(p).filter(v=>v.to>=today()).map(v=>`<span class="rchip">${esc(fmt(v.from)+' – '+fmt(v.to))}</span>`).join('')||'<em class="rnone">keine</em>'}<button type="button" class="sm" data-a="fer" data-i="${i}">Ferien planen</button></div></section>
+      <section class="psec"><h4>Ausnahmen</h4><p class="psub">Einzelne freie Tage (z. B. Arzttermin) oder unregelmässige Wiederholungen (z. B. jeden 2. Montag).</p>
+      <div class="rules">
         ${(p.rules||[]).filter(Boolean).map((r,k)=>`<span class="rchip">${esc(rulePrev('',r).replace(/^ ist /,'').replace(/\.$/,''))}<button type="button" data-a="rdel" data-k="${k}" data-i="${i}" aria-label="Entfernen">×</button></span>`).join('')||'<em class="rnone">keine</em>'}
         <div class="rbox">
-          <b>Freien Tag hinzufügen</b>
+          <b>Ausnahme hinzufügen</b>
           <div class="radd">
             <label class="rf"><span id="rdl${i}">An welchem Tag?</span><input type="date" id="rd${i}" data-rd="${i}" value="${today()}"></label>
             <label class="rf"><span>Wiederholen?</span><select id="rt${i}" data-rt="${i}">${recurOpts(today()).map(([v,l])=>`<option value="${v}">${esc(l)}</option>`).join('')}</select></label>
@@ -1000,7 +1006,7 @@ function render(){queueWidget();
           <p class="rprev" id="rp${i}">${esc(rulePrev(p.name,{t:'date',date:today()}))}</p>
           <button type="button" class="sm radd-go" data-a="radd" data-i="${i}">Hinzufügen</button>
         </div>
-      </div>
+      </div></section>
     </div>`:'';
     const cmp=false;
     const mc=monthCount[p.id]||0;
@@ -1009,7 +1015,7 @@ function render(){queueWidget();
   }).join('');
   $('list').innerHTML=build(false);
   if(!$('mgr').hidden)$('mlist').innerHTML=build(true);
-  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.querySelectorAll('#list li[data-id]').forEach(li=>{const b=before[li.dataset.id];if(b==null)return;const dy=b-li.getBoundingClientRect().top;if(Math.abs(dy)<2)return;li.style.transform=`translateY(${dy}px)`;li.style.transition='none';requestAnimationFrame(()=>{li.style.transition='transform .55s cubic-bezier(.2,.8,.2,1)';li.style.transform=''})});
+  if(Date.now()>noFlipUntil&&!noFlip&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.querySelectorAll('#list li[data-id]').forEach(li=>{const b=before[li.dataset.id];if(b==null)return;const dy=b-li.getBoundingClientRect().top;if(Math.abs(dy)<2)return;li.style.transform=`translateY(${dy}px)`;li.style.transition='none';requestAnimationFrame(()=>{li.style.transition='transform .55s cubic-bezier(.2,.8,.2,1)';li.style.transform=''})});
   $('log').innerHTML=S.log.length?S.log.slice(-8).reverse().map(l=>`<p><span class="lg">${av({id:l.id,name:l.name},1)}${esc(l.name)}</span><time>${esc(fmt(l.d))}</time></p>`).join(''):'<p><span style="color:var(--mute)">Noch kein Eintrag</span></p>';
   void mode==='db'?'Gemeinsam gespeichert: alle mit diesem Link sehen dieselbe Liste.':'Nur auf diesem Gerät gespeichert.';
 }
@@ -1256,7 +1262,7 @@ async function getRemote(){
   etag=etagOk?r.headers.get('ETag'):null;if(etagOk&&!etag)etagOk=false;
   return r.json();
 }
-const adopt=n=>{if(J(n)===J(S))return;S=n;try{localStorage.setItem(LS,J(S))}catch(e){}PLANC.k='';render()};
+const adopt=n=>{if(J(n)===J(S))return;S=n;try{localStorage.setItem(LS,J(S))}catch(e){}PLANC.k='';noFlip=true;try{render()}finally{noFlip=false}};
 async function sync(){
   if(!team||!syncOn())return;
   if(syncing){syncAgain=true;return}
@@ -1572,6 +1578,6 @@ render();
 }
 </script>
 
-<script>if('serviceWorker' in navigator&&location.protocol==='https:'){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:'){const had=!!navigator.serviceWorker.controller;let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}});addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}))}</script>
 </body>
 </html>
