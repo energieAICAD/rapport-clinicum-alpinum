@@ -279,15 +279,6 @@ li:nth-child(4).cmp{margin-top:6px}
 
 .seg.lock[aria-hidden]{visibility:hidden}
 
-@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-.boot .top{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
-.boot .page{animation:rise .6s .08s cubic-bezier(.2,.8,.2,1) both}
-.boot .page .wd{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
-.boot .page .wd:nth-child(1){animation-delay:.25s}.boot .page .wd:nth-child(2){animation-delay:.3s}.boot .page .wd:nth-child(3){animation-delay:.35s}.boot .page .wd:nth-child(4){animation-delay:.4s}.boot .page .wd:nth-child(5){animation-delay:.45s}
-.boot #listbar{animation:rise .5s .2s cubic-bezier(.2,.8,.2,1) both}
-.boot #list li{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
-.boot #list li:nth-child(1){animation-delay:.28s}.boot #list li:nth-child(2){animation-delay:.34s}.boot #list li:nth-child(3){animation-delay:.4s}.boot #list li:nth-child(4){animation-delay:.46s}.boot #list li:nth-child(5){animation-delay:.52s}.boot #list li:nth-child(n+6){animation-delay:.58s}
-.boot #logbox{animation:rise .5s .6s cubic-bezier(.2,.8,.2,1) both}
 @media(prefers-reduced-motion:reduce){.boot *{animation:none!important}}
 
 .intro{position:fixed;inset:0;z-index:100;background:var(--bg);display:grid;place-items:center;cursor:pointer;transition:opacity .6s ease,visibility .6s}
@@ -397,7 +388,6 @@ body,.top,.page,li,.sbox,.menu{transition:background-color .3s,color .3s}
 .fdev{margin-left:auto;line-height:16px!important;font-size:11px;line-height:1.5;letter-spacing:.04em;opacity:.7;white-space:nowrap;text-align:right}
 #fdevT,#fver{display:inline-block;white-space:nowrap}
 #fver{font-size:10px;letter-spacing:0;opacity:.85}
-.boot .foot{animation:rise .5s .65s cubic-bezier(.2,.8,.2,1) both}
 
 .qrbox{display:grid;justify-items:center;gap:6px;margin:6px 0 4px}
 .qr{width:min(220px,60vw);aspect-ratio:1;background:#fff;border-radius:14px;padding:8px;box-shadow:var(--sh-2);display:grid;place-items:center;color:#6f655b;font-size:13px;text-align:center}
@@ -418,7 +408,6 @@ body,.top,.page,li,.sbox,.menu{transition:background-color .3s,color .3s}
 .clock.soon .cmsg{color:var(--off)}
 .clock.soon .cbar i{background:var(--off)}
 .clock.live .cmsg{color:var(--blue);font-weight:600}
-.boot .clock{animation:rise .5s .2s cubic-bezier(.2,.8,.2,1) both}
 @media(max-width:400px){.ctime{font-size:34px}.cbar{width:90px}}
 
 .ce.plan{opacity:.6;font-weight:500}
