@@ -113,7 +113,7 @@ input,select{font:16px Inter,sans-serif;padding:11px 12px;border-radius:10px;bor
 .bar h2{margin:0}
 .empty{background:var(--surf);border-radius:14px;padding:22px;color:var(--mute)}
 .log{margin-top:28px}
-#listbar,#rdays,#logbox{scroll-margin-top:96px}
+#listbar,#rdays{scroll-margin-top:96px}
 .log p{margin:0;padding:6px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;font-size:15px}
 .lg{display:inline-flex;align-items:center;gap:10px}
 .log time{color:var(--mute);white-space:nowrap}
@@ -312,7 +312,7 @@ li:nth-child(4).cmp{margin-top:6px}
 #mlist{margin-top:4px}
 #mgr .add{margin-top:0}
 
-#logbox,#m-log,.menu hr{display:none!important}
+.menu hr{display:none!important}
 ol.editing .btns{gap:4px;flex-wrap:nowrap}
 ol.editing .btns .sm{min-width:38px;min-height:38px;padding:0 8px;display:inline-grid;place-items:center}
 ol.editing .btns .rm svg{width:18px;height:18px}
@@ -358,6 +358,8 @@ body,.top,.page,li,.sbox,.menu{transition:background-color .3s,color .3s}
 .syncdot.offline{background:var(--off);opacity:1}
 #tLink{font-size:14px}
 
+.rtime{display:flex;gap:6px;flex:none}
+.rtime select{width:auto;min-height:40px;padding:6px 8px}
 .holrow{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:16px;padding:14px 4px 0;border-top:1px solid var(--line)}
 .holrow b{display:block;font:500 16px Jost,sans-serif}
 .holrow span{display:block;color:var(--mute);font-size:13px;margin-top:2px}
@@ -551,15 +553,12 @@ ol.editing li.open .tog{background:var(--blue);color:var(--blueink);border-color
   <nav class="menu" id="menu" hidden>
     <button id="m-edit"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.4"/><path d="M16.5 14.2c2.2.2 3.6 1.7 4 4.3"/></svg><span>Mitarbeitende verwalten</span></button>
     <button id="m-days"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="M8 13.5h2M14 13.5h2M8 17h2"/></svg><span>Rapport-Tage</span></button>
-    <button id="extra"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4M12 12.5v5M9.5 15h5"/></svg><span>Heute ausnahmsweise Rapport</span></button>
     <hr>
     <button id="m-cal"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><circle cx="8.5" cy="14" r="1"/><circle cx="12" cy="14" r="1"/><circle cx="15.5" cy="14" r="1"/></svg><span>Monatsvorschau</span></button>
-    <button id="m-stat"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg><span>Wochentags-Statistik</span></button>
     <button id="m-fer"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>Ferienplanung</button>
     <button id="m-ics"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4M12 12.5v5M9.5 15l2.5 2.5 2.5-2.5"/></svg><span>In Kalender übernehmen</span></button>
     <button id="m-team" hidden><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 0113.7-5.6M20 12a8 8 0 01-13.7 5.6"/><path d="M18 3v4h-4M6 21v-4h4"/></svg><span>Team-Verbindung</span></button>
     <button id="m-help"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.3a2.5 2.5 0 014.8.9c0 1.7-2.4 2.2-2.4 3.6M12 16.8v.2"/></svg><span>So funktioniert's</span></button>
-    <button id="m-log"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span>Zuletzt vorgestellt</span></button>
   </nav>
 </div>
 <div class="band">
@@ -592,7 +591,6 @@ ol.editing li.open .tog{background:var(--blue);color:var(--blueink);border-color
       <div class="bar" id="listbar"><h2>Reihenfolge</h2><button class="sm" id="edit" hidden>Fertig</button></div>
       <ol id="list"></ol>
       <div id="empty" class="empty" hidden>Noch keine Namen erfasst. Im Menü unter «Mitarbeitende verwalten» Namen eintragen.</div>
-      <div class="log" id="logbox"><h2>Zuletzt vorgestellt</h2><div id="log"></div></div>
     </section>
   </div>
   <footer class="foot">
@@ -622,15 +620,6 @@ ol.editing li.open .tog{background:var(--blue);color:var(--blueink);border-color
     <button class="rdsok" id="helpOk">Verstanden</button>
   </div>
 </div>
-<div class="sheet" id="stat" hidden role="dialog" aria-modal="true" aria-labelledby="statT">
-  <div class="sbox sbox-m">
-    <div class="shead"><h2 id="statT">Wochentags-Statistik</h2><button class="cnav cx" id="statX" aria-label="Schliessen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <div class="seg stseg" role="group" aria-label="Zeitraum"><button type="button" data-m="past">Bisher</button><button type="button" data-m="plan">Geplant (1 Monat)</button></div>
-    <p class="rdsd" id="statD"></p>
-    <div class="scroll"><table class="stab" id="statTab"></table></div>
-    <p class="stleg"><span><i style="opacity:.25"></i>selten</span><span><i style="opacity:.6"></i></span><span><i></i>oft</span></p>
-  </div>
-</div>
 <div class="sheet" id="fer" hidden role="dialog" aria-modal="true" aria-labelledby="ferT">
   <div class="sbox sbox-m">
     <div class="shead"><h2 id="ferT">Ferienplanung</h2><button class="cnav cx" id="ferX" aria-label="Schliessen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -658,7 +647,7 @@ ol.editing li.open .tog{background:var(--blue);color:var(--blueink);border-color
   <div class="sbox sbox-s">
     <div class="shead"><h2 id="icsT">In Kalender übernehmen</h2><button class="cnav cx" id="icsX" aria-label="Schliessen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <p class="rdsd">Lädt die geplanten Rapport-Tage des nächsten Monats als Kalenderdatei. Auf dem iPhone öffnen und «Alle hinzufügen» wählen, am PC mit Outlook öffnen. Spätere Änderungen kommen nicht automatisch nach, dann einfach neu laden.</p>
-    <div class="brow"><label for="icsTime" style="color:var(--mute);font-size:14px;align-self:center">Rapport um</label><input type="time" id="icsTime" value="08:00" style="width:auto"><select id="icsDur" style="width:auto"><option value="20" selected>20 Min.</option><option value="30">30 Min.</option><option value="45">45 Min.</option></select></div>
+    <p class="rdsd" id="icsInfo"></p>
     <div class="icsl" id="icsList"></div>
   </div>
 </div>
@@ -692,27 +681,6 @@ ol.editing li.open .tog{background:var(--blue);color:var(--blueink);border-color
     </div>
   </div>
 </div>
-<div class="sheet" id="bak" hidden role="dialog" aria-modal="true" aria-labelledby="bakT">
-  <div class="sbox sbox-s">
-    <div class="shead"><h2 id="bakT">Sicherung</h2><button class="cnav cx" id="bakX" aria-label="Schliessen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <div class="bstat" id="bakStat"></div>
-    <div class="bgrp" id="bakAutoBox">
-      <b>Automatisch in eine Datei</b>
-      <p>Einmal eine Datei wählen, danach wird bei jeder Änderung automatisch hineingespeichert.</p>
-      <button class="bbtn" id="bakAuto">Sicherungsdatei wählen</button>
-      <button class="bbtn" id="bakRe" hidden>Sicherung wieder verbinden</button>
-    </div>
-    <div class="bgrp">
-      <b>Von Hand</b>
-      <div class="brow"><button class="bbtn" id="bakDl">Sicherung herunterladen</button><label class="bbtn" for="bakIn">Sicherung laden</label><input type="file" id="bakIn" accept=".json,application/json" hidden></div>
-    </div>
-    <div class="bgrp">
-      <b>Frühere Stände auf diesem Gerät</b>
-      <p>Die App merkt sich automatisch die letzten Stände. Damit lässt sich ein Fehler rückgängig machen.</p>
-      <div id="bakSnaps" class="bsnaps"></div>
-    </div>
-  </div>
-</div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="sheet" id="mgr" hidden role="dialog" aria-modal="true" aria-labelledby="mgrT">
   <div class="sbox sbox-m">
@@ -733,8 +701,9 @@ ol.editing li.open .tog{background:var(--blue);color:var(--blueink);border-color
     <div class="shead"><h2 id="rdsT">Rapport-Tage</h2><button class="cnav cx" id="rdsX" aria-label="Schliessen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <p class="rdsd">An welchen Wochentagen findet der Rapport statt? Nur an eingeschalteten Tagen läuft der Turnus weiter.</p>
     <div class="days rdsgrid" id="rdbtn"></div>
-    <div class="holrow"><div><b>Rapport-Beginn</b><span>Für den Countdown unter der Karte</span></div><input type="time" id="rapTime" style="width:auto"></div>
+    <div class="holrow"><div><b>Rapport-Beginn und Dauer</b><span>Gilt für Countdown, Automatik und Kalender</span></div><div class="rtime"><input type="time" id="rapTime" style="width:auto"><select id="rapDur" aria-label="Dauer"><option value="15">15 Min.</option><option value="20">20 Min.</option><option value="30">30 Min.</option><option value="45">45 Min.</option><option value="60">60 Min.</option></select></div></div>
     <div class="holrow"><div><b>Automatisch «Vorgestellt»</b><span id="autoTxt">30 Min. nach Rapport-Ende, falls niemand tippt</span></div><button type="button" class="tgl" id="autoT" role="switch" aria-checked="true" aria-label="Automatisch Vorgestellt"><i></i></button></div>
+    <div class="holrow" id="extraRow"><div><b>Heute ausnahmsweise Rapport</b><span>Heute ist eigentlich kein Rapport-Tag. Einschalten, wenn trotzdem einer stattfindet.</span></div><button type="button" class="tgl" id="extraT" role="switch" aria-checked="false" aria-label="Heute ausnahmsweise Rapport"><i></i></button></div>
     <div class="holrow"><div><b>Feiertage in Liechtenstein überspringen</b><span id="holNext"></span></div><button type="button" class="tgl" id="holT" role="switch" aria-checked="true" aria-label="Feiertage überspringen"><i></i></button></div>
     <button class="rdsok" id="rdsOk">Fertig</button>
   </div>
@@ -751,6 +720,11 @@ ol.editing li.open .tog{background:var(--blue);color:var(--blueink);border-color
     <p class="clegend"><span class="ce"><span class="av s" style="background:#7d8f68">A</span></span> vorgestellt <span class="ce plan"><span class="av s" style="background:#7d8f68">A</span></span> geplant (einen Monat im Voraus)</p>
     <h3 class="csub">Im Monat vorgestellt</h3>
     <div class="ccount" id="ccount"></div>
+    <h3 class="csub">Verteilung auf die Wochentage</h3>
+    <div class="seg stseg" role="group" aria-label="Zeitraum"><button type="button" data-m="past">Bisher</button><button type="button" data-m="plan">Geplant (1 Monat)</button></div>
+    <p class="rdsd" id="statD"></p>
+    <div class="scroll"><table class="stab" id="statTab"></table></div>
+    <p class="stleg"><span><i style="opacity:.25"></i>selten</span><span><i style="opacity:.6"></i></span><span><i></i>oft</span></p>
     <button class="rdsok" id="calPdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11M7.5 9.5L12 14l4.5-4.5"/><path d="M4 15v3a2 2 0 002 2h12a2 2 0 002-2v-3"/></svg>Als PDF speichern</button>
   </div>
 </div>
@@ -845,7 +819,7 @@ const DAYNAME=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','
 const LOCAL_SEED=[['Sabine',[5]],['Theresa',[1]],['Sandra',[3]],['Adina',[2]],['Noelia',[1,4]]];
 let S={order:[],absent:{date:'',ids:[]},log:[]};
 const OPEN=new Set();
-let prevAfter=null,swapErr='',swapSel=-1,fileH=null,bakState='none',prev=null,editing=false,showRd=false,doc=null,mode='local';
+let prevAfter=null,swapErr='',swapSel=-1,prev=null,editing=false,showRd=false,mode='local';
 const LS='rapport-queue-v3';
 
 const ORD=['ersten','zweiten','dritten','vierten','fünften'];
@@ -966,17 +940,16 @@ function render(){queueWidget();
   const cur=current();
   const hr=new Date().getHours(),greet=hr<11?'Guten Morgen':hr<17?'Guten Tag':'Guten Abend';
   const rd=isRapDay(),wdn=DAYNAME[new Date().getDay()];
+  {const ex=S.extra===today(),reg=isActive(new Date(),false);$('extraRow').hidden=reg&&!ex;$('extraT').classList.toggle('on',ex);$('extraT').setAttribute('aria-checked',ex)}
   $('lbl').textContent=greet;
   $('dact').hidden=!rd;$('done').hidden=false;
-  $('extra').hidden=true;
-  $('extra').lastElementChild.textContent=S.extra===today()?'Ausnahme aufheben':'Heute ausnahmsweise Rapport';
   $('rdbtn').innerHTML=ALL.map(([d,l])=>`<button type="button" class="${rapDays().includes(d)?'rd':''}" data-d="${d}" aria-pressed="${rapDays().includes(d)}">${l}</button>`).join('');
   if(!rd&&S.order.length){const hn=holName(new Date());$('who').textContent=hn?'Feiertag':'Kein Rapport';const f=forecast()[0];$('role').textContent=(hn?hn+' · ':'')+(f&&f.p?'Nächster Rapport: '+f.p.name+', '+f.d.toLocaleDateString('de-CH',{weekday:'long'}):'')}
   else if(!S.order.length){$('who').textContent='Noch leer';$('role').textContent='Namen in der Liste erfassen'}
   else if(!cur&&loggedToday()){const L=S.log.filter(l=>l.d===today()).pop(),f=forecast(1)[0];$('who').textContent=L.name;$('role').textContent='hat heute vorgestellt ✓'+(f&&f.p?' · nächster Rapport: '+f.p.name:'')}
   else if(!cur){$('who').textContent='Niemand da';$('role').textContent='Alle fehlen heute'}
   else{$('who').textContent=cur.name;const nx=forecast(2)[1];$('role').textContent='stellt heute vor'+(nx&&nx.p?' · danach '+nx.p.name:'')}
-  $('done').disabled=!cur||doneBusy;$('swap').disabled=doneBusy||S.order.length<2;$('swap').classList.toggle('on',swapSel>=0);$('swap').setAttribute('aria-pressed',swapSel>=0);$('undo').disabled=!prev||doneBusy;
+  $('done').disabled=!cur||doneBusy;$('swap').disabled=doneBusy||S.order.length<2;$('swap').classList.toggle('on',swapSel>=0);$('swap').setAttribute('aria-pressed',swapSel>=0);$('undo').disabled=!prev||doneBusy;$('undo').hidden=!prev;
   $('empty').hidden=!!S.order.length;
   $('edit').hidden=true;
   const FC=forecast(30),fi=new Map(FC.map((f,k)=>[iso(f.d),k])),pages=[];{const T=new Date();T.setHours(0,0,0,0);const m0=new Date(T);m0.setDate(m0.getDate()-((m0.getDay()+6)%7));for(let w=0;w<5;w++){const cells=[];for(let i=0;i<7;i++){const d=new Date(m0);d.setDate(d.getDate()+w*7+i);if(d<T||!rapDays().includes(d.getDay()))continue;const ds=iso(d),hn=holName(d);if(hn)cells.push({hol:hn,d});else if(fi.has(ds))cells.push({k:fi.get(ds)})}const a=new Date(m0);a.setDate(a.getDate()+w*7);const e=new Date(a);e.setDate(e.getDate()+4);if(cells.length)pages.push({lab:w===0?'Diese Woche':w===1?'Nächste Woche':a.getDate()+'.'+(a.getMonth()===e.getMonth()?'':' '+MONN[a.getMonth()].slice(0,3)+'.')+' – '+e.getDate()+'. '+MONN[e.getMonth()].slice(0,3)+'.',cells})}}
@@ -985,7 +958,6 @@ function render(){queueWidget();
   $('week').innerHTML=S.order.length?`<div class="wpages" id="wpages">${pages.map((pg,pi)=>`<div class="wpage" data-p="${pi}"><div class="wlab">${esc(pg.lab)}</div><div class="wgrid">${pg.cells.map(x=>x.hol?`<div class="wd hol" title="${esc(x.hol)}"><b>${x.d.toLocaleDateString('de-CH',{weekday:'short'}).replace('.','')} ${x.d.getDate()}.</b><span class="hic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8-4.3-4.1 5.9-.9z"/></svg></span><span>${esc(x.hol)}</span></div>`:[FC[x.k]].map(f=>{const k=x.k;return `<button type="button" class="wd${f.isT&&rd?' now':''}${f.p?'':' none'}${swapSel===k?' sel':''}" data-k="${k}" ${f.p?'':'disabled'} aria-label="${esc(f.p?f.p.name:'niemand')}, ${f.d.toLocaleDateString('de-CH',{weekday:'long'})}: zum Tauschen antippen"><b>${f.d.toLocaleDateString('de-CH',{weekday:'short'}).replace('.','')} ${f.d.getDate()}.</b>${f.p?av(f.p,1):'<span class="av s" style="background:#b8ab9a">–</span>'}<span>${esc(f.p?f.p.name:'niemand')}</span></button>`})[0]).join('')}</div></div>`).join('')}</div><div class="wdots">${pages.map((pg,pi)=>`<button type="button" class="wdot${pi===0?' on':''}" data-go="${pi}" aria-label="${esc(pg.lab)}"></button>`).join('')}</div>${swapSel>=0&&FC[swapSel]&&FC[swapSel].p?`<div class="swhint${swapErr?' err':''}" role="status">${swapErr?`<span class="swe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.1"/></svg>${esc(swapErr)}</span>`:`<span><b>${esc(FC[swapSel].p.name)}</b> (${esc(FC[swapSel].d.toLocaleDateString('de-CH',{weekday:'short'}).replace('.',''))} ${FC[swapSel].d.getDate()}.) tauschen: zweiten Tag antippen</span>`}<button type="button" class="swx">Abbrechen</button></div>`:''}`:'';
   const sc2=document.getElementById('wpages');if(sc2){sc2.scrollLeft=keep;sc2.onscroll=()=>{const n=Math.round(sc2.scrollLeft/sc2.clientWidth);document.querySelectorAll('.wdot').forEach((b,k)=>b.classList.toggle('on',k===n))};sc2.onscroll()}}
   const before={};document.querySelectorAll('#list li[data-id]').forEach(li=>before[li.dataset.id]=li.getBoundingClientRect().top);
-  const ym=today().slice(0,7),monthCount={};(S.log||[]).forEach(l=>{if(l.d&&l.d.startsWith(ym))monthCount[l.id]=(monthCount[l.id]||0)+1});
   const build=(editing)=>(editing?S.order:viewOrder()).map((p)=>{const i=S.order.indexOf(p);
     const w=why(p),c=cur&&cur.id===p.id,manual=w==='heute weg';
     const offTxt=(p.off||[]).length?'frei am '+(p.off).map(d=>DAYNAME[d]).join(', '):'';
@@ -1015,23 +987,18 @@ function render(){queueWidget();
       </div></section>
     </div>`:'';
     const cmp=false;
-    const mc=monthCount[p.id]||0;
-    const dots=editing?'':`<span class="drow"><span class="dots" title="${esc(offTxt||'jeden Tag da')}">${DAYS.map(([d,l])=>`<i class="${(p.off||[]).includes(d)?'x':''}${d===new Date().getDay()?' t':''}" data-l="${l}"></i>`).join('')}</span><span class="mc">${mc}× im ${MONTHS[new Date().getMonth()]}</span></span>`;
+    const dots='';
     return `<li data-id="${esc(p.id)}" class="${editing&&OPEN.has(p.id)?'open ':''}${c?'cur':''}${w?' off':''}${cmp?' cmp':''}"><div class="row">${av(p,cmp)}<span class="nm"><span>${esc(p.name)}</span>${w?`<b class="tag o">${ICON[w]||''}${esc(w)}</b>`:''}${editing&&info?`<small>${esc(info)}</small>`:''}${dots}</span>${right}</div>${more}</li>`;
   }).join('');
   $('list').innerHTML=build(false);
   if(!$('mgr').hidden)$('mlist').innerHTML=build(true);
   if(Date.now()>noFlipUntil&&!noFlip&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.querySelectorAll('#list li[data-id]').forEach(li=>{const b=before[li.dataset.id];if(b==null)return;const dy=b-li.getBoundingClientRect().top;if(Math.abs(dy)<2)return;li.style.transform=`translateY(${dy}px)`;li.style.transition='none';requestAnimationFrame(()=>{li.style.transition='transform .55s cubic-bezier(.2,.8,.2,1)';li.style.transform=''})});
-  $('log').innerHTML=S.log.length?S.log.slice(-8).reverse().map(l=>`<p><span class="lg">${av({id:l.id,name:l.name},1)}${esc(l.name)}</span><time>${esc(fmt(l.d))}</time></p>`).join(''):'<p><span style="color:var(--mute)">Noch kein Eintrag</span></p>';
-  void mode==='db'?'Gemeinsam gespeichert: alle mit diesem Link sehen dieselbe Liste.':'Nur auf diesem Gerät gespeichert.';
 }
 
 async function save(keepUndo){
   if(!keepUndo){prev=null;prevAfter=null}else if(prev)prevAfter=clone(S);
   render();
-  if(mode==='db'&&doc){try{await doc.set(S)}catch(e){void 'Speichern ging nicht. Vielleicht nur Leserechte.'}}
-  else{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
-  snap();autoWrite();
+  try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}
   if(team&&mode!=='db'){dirty=true;keepSync();sync()}
 }
 const clone=o=>JSON.parse(JSON.stringify(o));
@@ -1046,12 +1013,13 @@ function markDone(cur){
   save(true);
 }
 // ---- Automatisch «Vorgestellt»: 30 Min. nach Rapport-Ende (Beginn + 20 Min.), falls niemand getippt hat
-const AUTO_AFTER=20+30;
+const autoAfter=()=>rapDur()+30;
 const autoOn=()=>S.autoDone!==false;
 function autoDue(now){if(!autoOn()||doneBusy||S.noAuto===today()||!isRapDay()||loggedToday())return false;
-  const [h,m]=rapT().split(':').map(Number),due=new Date(now);due.setHours(h,m+AUTO_AFTER,0,0);return now>=due}
+  const [h,m]=rapT().split(':').map(Number),due=new Date(now);due.setHours(h,m+autoAfter(),0,0);return now>=due}
 let autoChk=Date.now();   // erste Prüfung erst nach 30 Sek., damit der Team-Stand zuerst geladen ist
-function autoCheck(now){if(now-autoChk<30000)return;autoChk=+now;if(team&&syncState!=='on')return;if(!autoDue(now))return;const cur=current();if(!cur)return;
+function autoCheck(now){if(now-autoChk<30000)return;autoChk=+now;if(!autoDue(now))return;if(team&&Date.now()-lastSyncOk>60000){sync();return}   // zuerst frischen Team-Stand holen, beim nächsten Durchgang speichern
+  const cur=current();if(!cur)return;
   markDone(cur);toast(cur.name+' automatisch als «Vorgestellt» gespeichert')}
 $('done').onclick=()=>{
   if(doneBusy)return;
@@ -1070,7 +1038,7 @@ $('done').onclick=()=>{
   },still?900:1450);
 };
 $('undo').onclick=()=>{if(!prev||doneBusy)return;S=prevAfter?merge3(prevAfter,prev,S):prev;prev=null;prevAfter=null;if(!loggedToday()&&autoDue(new Date()))S.noAuto=today();save(true)};
-$('extra').onclick=()=>{S.extra=S.extra===today()?'':today();setMenu(false);save()};
+$('extraT').onclick=()=>{S.extra=S.extra===today()?'':today();save()};
 $('rdbtn').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=+b.dataset.d,c=rapDays();S.days=c.includes(d)?c.filter(x=>x!==d):c.concat(d);save()};
 $('edit').onclick=()=>{editing=false;showRd=false;render()};
 const menu=$('menu'),burger=$('burger');
@@ -1091,7 +1059,7 @@ $('rds').addEventListener('click',e=>{if(e.target.id==='rds')closeRds()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('rds').hidden)closeRds()});
 
 let calM=null;
-function renderCal(){
+function renderCal(){if(!statMode)statMode='';renderStat();
   const y=calM.getFullYear(),m=calM.getMonth();
   $('calT').textContent=MONTHS[m]+' '+y;
   const first=new Date(y,m,1),days=new Date(y,m+1,0).getDate(),lead=(first.getDay()+6)%7,t=today();
@@ -1148,44 +1116,10 @@ $('swap').onclick=()=>{
   $('week').scrollIntoView({behavior:'smooth',block:'nearest'});
 };
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&swapSel>=0){swapSel=-1;swapErr='';render()}});
-// ---- Frühere Stände
-const SK=LS+'-snaps';
-function snap(){try{const L=JSON.parse(localStorage.getItem(SK)||'[]'),n=Date.now(),j=JSON.stringify(S);if(L.length&&L[L.length-1].j===j)return;if(L.length&&n-L[L.length-1].t<120000)L.pop();L.push({t:n,j});localStorage.setItem(SK,JSON.stringify(L.slice(-20)))}catch(e){}}
-function renderSnaps(){let L=[];try{L=JSON.parse(localStorage.getItem(SK)||'[]')}catch(e){}
-  $('bakSnaps').innerHTML=L.length?L.slice().reverse().slice(1,9).map((x,i)=>{const d=new Date(x.t);return `<div class="bsn"><span>${esc(d.toLocaleDateString('de-CH',{weekday:'short',day:'numeric',month:'numeric'}))}, ${esc(d.toLocaleTimeString('de-CH',{hour:'2-digit',minute:'2-digit'}))}</span><button class="sm" data-t="${x.t}">Wiederherstellen</button></div>`}).join('')||'<p class="bnone">Noch keine früheren Stände.</p>':'<p class="bnone">Noch keine früheren Stände.</p>'}
-$('bakSnaps').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;let L=[];try{L=JSON.parse(localStorage.getItem(SK)||'[]')}catch(x){}const x=L.find(y=>y.t==b.dataset.t);if(!x)return;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Sicher?';b.classList.add('sure');return}prev=clone(S);S=JSON.parse(x.j);save(true);toast('Früherer Stand wiederhergestellt');closeBak()});
-// ---- Datei-Sicherung
-const fname=()=>'Rapport Sicherung '+today()+'.json';
-const payload=()=>JSON.stringify({app:'rapport',v:1,saved:new Date().toISOString(),data:S},null,1);
+// ---- Datei speichern (PDF, Kalender, QR-Code)
 async function saveFile(name,data,type){
-  try{const dl=await window.claude?.use?.('downloads');if(dl){await dl.save({filename:name,data:new Blob([data],{type})});return true}}catch(e){if(e&&e.code==='declined')return false}
   try{const a=document.createElement('a');a.href=URL.createObjectURL(data instanceof Blob?data:new Blob([data],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);return true}catch(e){return false}
 }
-$('bakDl').onclick=async()=>{if(await saveFile(fname(),payload(),'application/json'))toast('Sicherung gespeichert')};
-$('bakIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const o=JSON.parse(await f.text()),d=o&&o.data?o.data:o;if(!d||!Array.isArray(d.order))throw 0;prev=clone(S);S=d;save(true);toast('Sicherung geladen. Rückgängig ist möglich.');closeBak()}catch(x){toast('Diese Datei ist keine Rapport-Sicherung')}};
-const canAuto='showSaveFilePicker' in window;
-const idb=()=>new Promise((res,rej)=>{const q=indexedDB.open('rapport-bak',1);q.onupgradeneeded=()=>q.result.createObjectStore('h');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});
-const idbSet=async v=>{try{const d=await idb();d.transaction('h','readwrite').objectStore('h').put(v,'file')}catch(e){}};
-const idbGet=async()=>{try{const d=await idb();return await new Promise(r=>{const q=d.transaction('h').objectStore('h').get('file');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)})}catch(e){return null}};
-async function autoWrite(){if(!fileH||bakState!=='on')return;try{const w=await fileH.createWritable();await w.write(payload());await w.close();bakState='on';try{localStorage.setItem(LS+'-baktime',String(Date.now()))}catch(e){}}catch(e){bakState='lost';renderBak()}}
-$('bakAuto').onclick=async()=>{try{fileH=await window.showSaveFilePicker({suggestedName:'Rapport Sicherung.json',types:[{description:'Rapport-Sicherung',accept:{'application/json':['.json']}}]});await idbSet(fileH);bakState='on';await autoWrite();renderBak();toast('Automatische Sicherung eingerichtet')}catch(e){if(e&&e.name!=='AbortError')toast('Automatische Sicherung ist hier nicht möglich')}};
-$('bakRe').onclick=async()=>{try{if(fileH&&(await fileH.requestPermission({mode:'readwrite'}))==='granted'){bakState='on';await autoWrite();renderBak();toast('Sicherung wieder verbunden')}}catch(e){toast('Verbinden ging nicht')}};
-function renderBak(){
-  const st=$('bakStat');let t='';
-  if(mode==='db')t='Die Online-Version speichert automatisch auf dem Server. Eine Sicherung ist zusätzlich möglich.';
-  else if(bakState==='on'){let ts=0;try{ts=+localStorage.getItem(LS+'-baktime')}catch(e){}t='Automatische Sicherung aktiv: «'+(fileH&&fileH.name||'Sicherung')+'»'+(ts?', zuletzt '+new Date(ts).toLocaleTimeString('de-CH',{hour:'2-digit',minute:'2-digit'}):'')}
-  else if(bakState==='ask'||bakState==='lost')t='Die automatische Sicherung muss einmal bestätigt werden.';
-  else t='Gespeichert wird im Browser dieses Geräts. Richte eine automatische Sicherung ein, damit nichts verloren geht.';
-  st.textContent=t;st.className='bstat'+(bakState==='on'||mode==='db'?' ok':(bakState==='ask'||bakState==='lost'?' warn':''));
-  $('bakAutoBox').hidden=!canAuto||mode==='db';$('bakAuto').hidden=bakState==='ask'||bakState==='lost';$('bakAuto').textContent=bakState==='on'?'Andere Datei wählen':'Sicherungsdatei wählen';$('bakRe').hidden=!(bakState==='ask'||bakState==='lost');
-  renderSnaps();
-}
-const openBak=()=>{setMenu(false);renderBak();$('bak').hidden=false;document.body.style.overflow='hidden';$('bakX').focus()};
-const closeBak=()=>{$('bak').hidden=true;document.body.style.overflow=''};
-$('bakX').onclick=closeBak;
-$('bak').addEventListener('click',e=>{if(e.target.id==='bak')closeBak()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('bak').hidden)closeBak()});
-(async()=>{if(!canAuto)return;const h=await idbGet();if(!h)return;fileH=h;try{const q=await h.queryPermission({mode:'readwrite'});bakState=q==='granted'?'on':'ask';}catch(e){bakState='ask'}})();
 // ---- PDF
 const loadJsPDF=()=>window.jspdf?Promise.resolve():new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)});
 const hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
@@ -1257,7 +1191,7 @@ function merge3(base,loc,rem){
 }
 // ---- Server
 const BK=TK+'-base',DK=TK+'-dirty';
-let syncDenied=false,base=null,etag=null,etagOk=true,syncing=false,syncAgain=false;
+let lastSyncOk=0,syncDenied=false,base=null,etag=null,etagOk=true,syncing=false,syncAgain=false;
 try{base=JSON.parse(localStorage.getItem(BK)||'null');dirty=localStorage.getItem(DK)==='1'}catch(e){}
 const keepSync=()=>{try{localStorage.setItem(BK,J(base));localStorage.setItem(DK,dirty?'1':'0')}catch(e){}};
 async function getRemote(){
@@ -1277,7 +1211,7 @@ async function sync(){
     for(let round=0;round<6;round++){
       syncAgain=false;
       const d=await getRemote(),rem=d==null?null:norm(d);
-      if(!dirty&&rem){base=rem;adopt(clone(rem));keepSync();setSync('on');if(!syncAgain)break;continue}
+      if(!dirty&&rem){base=rem;adopt(clone(rem));lastSyncOk=Date.now();keepSync();setSync('on');if(!syncAgain)break;continue}
       if(!dirty&&!rem&&!S.order.length){setSync('on');break}
       const mine=J(S),next=rem?merge3(base,S,rem):clone(S),body=J(next);
       const guard=etagOk&&etag;let r;
@@ -1290,7 +1224,7 @@ async function sync(){
       base=JSON.parse(body);
       if(J(S)===mine){dirty=false;adopt(next)}
       else{adopt(merge3(JSON.parse(mine),S,next));dirty=true;syncAgain=true}   // während des Speicherns wurde hier weiter getippt
-      keepSync();setSync('on');
+      lastSyncOk=Date.now();keepSync();setSync('on');
       if(!syncAgain)break;
     }
   }catch(e){setSync('offline')}
@@ -1351,7 +1285,7 @@ function renderHol(){const on=holOn();$('holT').classList.toggle('on',on);$('hol
   $('holNext').textContent='Nächste: '+L.map(([d,n])=>{const [a,b,c]=d.split('-').map(Number);return n+' ('+new Date(a,b-1,c).toLocaleDateString('de-CH',{day:'numeric',month:'numeric'})+')'}).join(', ')}
 $('holT').onclick=()=>{S.skipHol=!holOn();save();renderHol()};
 const renderAuto=()=>{const on=autoOn();$('autoT').classList.toggle('on',on);$('autoT').setAttribute('aria-checked',on);
-  const [h,m]=rapT().split(':').map(Number),d=new Date();d.setHours(h,m+AUTO_AFTER,0,0);
+  const [h,m]=rapT().split(':').map(Number),d=new Date();d.setHours(h,m+autoAfter(),0,0);
   $('autoTxt').textContent=on?'Falls niemand tippt, um '+d.toLocaleTimeString('de-CH',{hour:'2-digit',minute:'2-digit'})+' (30 Min. nach Rapport-Ende)':'Aus: nur von Hand weiterschalten'};
 $('autoT').onclick=()=>{S.autoDone=!autoOn();save();renderAuto()};
 $('m-days').addEventListener('click',renderAuto);
@@ -1360,13 +1294,13 @@ $('m-days').addEventListener('click',renderHol);
 const pad=n=>String(n).padStart(2,'0');
 const icsEsc=t=>String(t).replace(/[\;,]/g,m=>'\\'+m).replace(/\n/g,'\\n');
 function buildIcs(pid){
-  const [hh,mm]=($('icsTime').value||'08:00').split(':').map(Number),dur=+$('icsDur').value||20,F=forecast(40).filter(f=>f.p&&(!pid||f.p.id===pid));
+  const [hh,mm]=rapT().split(':').map(Number),dur=rapDur(),F=forecast(40).filter(f=>f.p&&(!pid||f.p.id===pid));
   const stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+Z$/,'Z'),lim=new Date();lim.setHours(23,59,0,0);lim.setMonth(lim.getMonth()+1);
   const ev=F.filter(f=>f.d<=lim).map(f=>{const a=new Date(f.d);a.setHours(hh,mm,0,0);const b=new Date(a.getTime()+dur*60000);const L=x=>x.getFullYear()+pad(x.getMonth()+1)+pad(x.getDate())+'T'+pad(x.getHours())+pad(x.getMinutes())+'00';
     return ['BEGIN:VEVENT','UID:rapport-'+iso(f.d)+'-'+f.p.id+'@clinicum-rapport','DTSTAMP:'+stamp,'DTSTART;TZID=Europe/Zurich:'+L(a),'DTEND;TZID=Europe/Zurich:'+L(b),'SUMMARY:'+icsEsc(pid?'Rapport: ich stelle vor':'Rapport: '+f.p.name+' stellt vor'),'DESCRIPTION:'+icsEsc('Geplant laut Rapport-App, Stand '+new Date().toLocaleDateString('de-CH')+'. Bei Abwesenheiten kann sich die Reihenfolge verschieben.'),'END:VEVENT'].join('\r\n')});
   return {n:ev.length,txt:['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Rapport//DE','CALSCALE:GREGORIAN','METHOD:PUBLISH','BEGIN:VTIMEZONE','TZID:Europe/Zurich','BEGIN:STANDARD','DTSTART:19701025T030000','RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU','TZOFFSETFROM:+0200','TZOFFSETTO:+0100','END:STANDARD','BEGIN:DAYLIGHT','DTSTART:19700329T020000','RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU','TZOFFSETFROM:+0100','TZOFFSETTO:+0200','END:DAYLIGHT','END:VTIMEZONE',...ev,'END:VCALENDAR'].join('\r\n')+'\r\n'};
 }
-function renderIcs(){const F=forecast(40);
+function renderIcs(){$('icsInfo').textContent='Termine jeweils um '+rapT()+' Uhr, '+rapDur()+' Min. Ändern unter Rapport-Tage.';const F=forecast(40);
   $('icsList').innerHTML=S.order.map(p=>{const n=F.filter(f=>f.p&&f.p.id===p.id).length;return `<button class="icsb" data-id="${esc(p.id)}">${av(p,1)}<span>${esc(p.name)}</span><small>Termine laden</small></button>`}).join('')+`<button class="icsb all" data-id=""><span class="av s" style="background:var(--blue)">✓</span><span>Ganzes Team</span><small>alle Termine</small></button>`}
 $('icsList').addEventListener('click',async e=>{const b=e.target.closest('.icsb');if(!b)return;const id=b.dataset.id,p=S.order.find(x=>x.id===id),{n,txt}=buildIcs(id);if(!n){toast('Keine geplanten Termine im nächsten Monat');return}
   if(await saveFile('Rapport '+(p?p.name:'Team')+'.ics',new Blob([txt],{type:'text/calendar'}),'text/calendar'))toast(n+' Termine gespeichert')});
@@ -1390,9 +1324,10 @@ $('tQrDl').onclick=async()=>{if(!qrObj)return;const n=qrObj.getModuleCount(),q=4
   const blob=await new Promise(r=>c.toBlob(r,'image/png'));if(await saveFile('Rapport QR-Code.png',blob,'image/png'))toast('QR-Code gespeichert')};
 
 // ---- Uhr mit Countdown
+const rapDur=()=>[15,20,30,45,60].includes(+S.rapDur)?+S.rapDur:20;
 const rapT=()=>(S.rapTime&&/^\d\d:\d\d$/.test(S.rapTime))?S.rapTime:'08:00';
 function nextRapStart(from){const [h,m]=rapT().split(':').map(Number),d=new Date(from);d.setHours(0,0,0,0);
-  for(let i=0;i<60;i++){const st=new Date(d);st.setHours(h,m,0,0);if(isActive(d,i===0&&iso(d)===today())&&st.getTime()+20*60000>from.getTime())return st;d.setDate(d.getDate()+1)}return null}
+  for(let i=0;i<60;i++){const st=new Date(d);st.setHours(h,m,0,0);if(isActive(d,i===0&&iso(d)===today())&&st.getTime()+rapDur()*60000>from.getTime())return st;d.setDate(d.getDate()+1)}return null}
 function tick(){const now=new Date(),p2=n=>String(n).padStart(2,'0');
   $('cHM').textContent=p2(now.getHours())+':'+p2(now.getMinutes());$('cS').textContent=':'+p2(now.getSeconds());
   $('cDate').textContent=now.toLocaleDateString('de-CH',{weekday:'long',day:'numeric',month:'long'});
@@ -1406,7 +1341,8 @@ function tick(){const now=new Date(),p2=n=>String(n).padStart(2,'0');
   autoCheck(now);
   msg.textContent=t;bar.style.width=w+'%';box.className='clock '+cls;$('clock').querySelector('.cbar').hidden=!w}
 $('rapTime').addEventListener('change',e=>{if(/^\d\d:\d\d$/.test(e.target.value)){S.rapTime=e.target.value;save();tick();renderAuto()}});
-$('m-days').addEventListener('click',()=>{$('rapTime').value=rapT()});
+$('m-days').addEventListener('click',()=>{$('rapTime').value=rapT();$('rapDur').value=String(rapDur())});
+$('rapDur').addEventListener('change',e=>{S.rapDur=+e.target.value;save();tick();renderAuto()});
 tick();setInterval(tick,1000);
 
 // ---- Ferienübersicht
@@ -1497,11 +1433,6 @@ function renderStat(){
     return `<tr><th class="stn">${av(p,1)}<span>${esc(p.name)}</span></th>${days.map(d=>{const v=cnt[p.id][d]||0,off=(p.off||[]).includes(d);return `<td class="${off?'soff':''}" title="${off?'freier Tag':v+'×'}">${off?'<span class="sx">–</span>':`<span class="sc" style="background:${v?c:'transparent'};opacity:${v?(0.25+0.75*v/mx).toFixed(2):1}"></span><b>${v||''}</b>`}</td>`}).join('')}<td class="stot">${tot}</td></tr>`}).join('')}</tbody>`;
 }
 document.querySelector('.stseg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;statMode=b.dataset.m;renderStat()});
-const openStat=()=>{setMenu(false);statMode='';renderStat();$('stat').hidden=false;document.body.style.overflow='hidden';$('statX').focus()};
-const closeStat=()=>{$('stat').hidden=true;document.body.style.overflow=''};
-$('m-stat').onclick=openStat;$('statX').onclick=closeStat;
-$('stat').addEventListener('click',e=>{if(e.target.id==='stat')closeStat()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('stat').hidden)closeStat()});
 
 document.addEventListener('change',e=>{const el=e.target;if(!el.dataset)return;
   if(el.dataset.rd!=null){const i=el.dataset.rd,sel=$('rt'+i),cur=sel.value;sel.innerHTML=recurOpts(el.value).map(([v,l])=>`<option value="${v}">${esc(l)}</option>`).join('');if([...sel.options].some(o=>o.value===cur))sel.value=cur;sel.dispatchEvent(new Event('change',{bubbles:true}))}
@@ -1517,7 +1448,6 @@ const closeHelp=()=>{$('help').hidden=true;document.body.style.overflow=''};
 $('m-help').onclick=openHelp;$('helpX').onclick=closeHelp;$('helpOk').onclick=closeHelp;
 $('help').addEventListener('click',e=>{if(e.target.id==='help')closeHelp()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('help').hidden)closeHelp()});
-$('m-log').onclick=()=>{setMenu(false);$('logbox').scrollIntoView({behavior:'smooth',block:'center'})};
 const listClick=e=>{
   const b=e.target.closest('button');if(!b)return;
   const i=+b.dataset.i,a=b.dataset.a,o=S.order,p=o[i];
@@ -1568,21 +1498,7 @@ function loadLocal(){
 }
 
 render();
-(async()=>{
-  let db=null;
-  try{db=await window.claude?.use?.('db')}catch(e){}
-  if(!db){loadLocal();return}
-  doc=db.doc('rapport/state');mode='db';
-  const t=setTimeout(()=>{void 'Verbindung langsam, bitte kurz warten.'},10000);
-  try{
-    doc.onSnapshot(snap=>{
-      clearTimeout(t);
-      const d=snap&&snap.exists?snap.data():null;
-      if(d&&Array.isArray(d.order))S=clone(d);
-      render();
-    },()=>{clearTimeout(t);loadLocal()});
-  }catch(e){clearTimeout(t);loadLocal()}
-})();
+loadLocal();
 }
 </script>
 
